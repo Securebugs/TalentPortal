@@ -2,10 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- 
 <link rel="icon" type="image/png" sizes="32x32" href="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png">
- 
 <meta name="description" content="Talent Portal helps US recruiters, bench sales professionals, and candidates manage talent profiles, job opportunities, submissions, and applications in the USA job market.">
 <meta name="keywords" content="Talent Portal, USA jobs, US IT staffing, bench sales, US recruiters, candidate management, staffing portal, job applications">
 <meta name="author" content="Nandan">
@@ -428,19 +426,29 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 .payroll-candidate-search{margin-bottom:7px}
 
 .payroll-picker-field{position:relative}.payroll-picker-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fff;color:var(--text);min-height:43px}.payroll-picker-panel{position:fixed;top:auto;left:0;right:auto;z-index:1000;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 35px #0f172a26;padding:9px;max-height:280px;display:flex;flex-direction:column}.payroll-picker-panel.hidden{display:none!important}.payroll-picker-panel .payroll-candidate-search{width:100%;max-width:none;flex:0 0 auto;margin-bottom:8px}.payroll-picker-options{overflow-y:auto;min-height:0;max-height:215px}.payroll-picker-option{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 10px;border-radius:7px;background:#fff;color:var(--text);text-align:left}.payroll-picker-option:hover,.payroll-picker-option.selected{background:#eff4ff}.payroll-picker-option small{color:var(--muted);font-size:11px}.payroll-picker-empty{padding:14px;text-align:center;color:var(--muted);font-size:12px}
+
+/* Clickable Talent Portal brand logo */
+.brand-home-link,.top-brand-link{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;cursor:pointer}
+.brand-home-link:hover,.top-brand-link:hover{opacity:.9}
+.brand-logo-img{width:42px;height:42px;object-fit:contain;display:block;flex:0 0 auto}
+.auth-card .brand-logo-img{width:38px;height:38px}
+.auth-aside .brand-logo-img{width:46px;height:46px}
+.topbar .brand-logo-img{width:38px;height:38px}
+.top-brand-link .top-title{color:var(--navy)}
+@media(max-width:650px){.topbar .brand-logo-img{width:32px;height:32px}.top-brand-link{gap:7px}}
 </style>
 </head>
 <body>
 <div id="authView" class="auth-wrap">
  <div class="auth-shell">
   <section class="auth-aside">
-   <div class="brand"><span class="brand-mark"><i class="fa-solid fa-briefcase"></i></span><span>Talent Portal</span></div>
+   <a class="brand brand-home-link" href="https://securebugs.github.io/TalentPortal/" aria-label="Open Talent Portal home"><img class="brand-logo-img" src="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png" alt="Talent Portal logo"><span>Talent Portal</span></a>
    <div><h1>Build your next opportunity.</h1><p>A smarter talent workspace for candidate profiles, bench sales submissions, job opportunities and application tracking.</p>
     <div class="auth-benefits"><div><i class="fa-solid fa-shield-halved"></i> Secure, role-based access</div><div><i class="fa-solid fa-users"></i> One connected talent network</div><div><i class="fa-solid fa-chart-line"></i> Clear application visibility</div></div>
    </div><div><div class="small" style="color:#b9c9e8">Talent Network <span style="opacity:.5">|</span> Candidate & Bench Sales Portal</div><a class="staffing-tool-link" href="https://securebugs.github.io/StaffingTools/Tools" target="_blank" rel="noopener"><svg class="staffing-svg" viewBox="0 0 80 54" fill="none" aria-hidden="true"><rect x="8" y="7" width="48" height="36" rx="7" stroke="#9bbaff" stroke-width="2"/><path d="M17 17h30M17 24h20M17 31h25" stroke="#dce8ff" stroke-width="2.5" stroke-linecap="round"/><g class="orbit"><circle cx="60" cy="27" r="12" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="4 4"/><circle class="pulse" cx="60" cy="15" r="4" fill="#fbbf24"/></g><path d="M51 44h18" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/></svg><span>Use our Staffing Tools <i class="fa-solid fa-arrow-up-right-from-square"></i></span></a></div>
   </section>
   <section class="auth-main"><div class="auth-card">
-   <div class="brand"><span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span> Talent Portal</div>
+   <a class="brand brand-home-link" href="https://securebugs.github.io/TalentPortal/" aria-label="Open Talent Portal home"><img class="brand-logo-img" src="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png" alt="Talent Portal logo"><span>Talent Portal</span></a>
    <section id="loginPanel"><h2>Welcome back</h2><p class="muted small">Sign in to access your workspace.</p>
     <div class="auth-tabs"><button type="button" id="loginTab" class="active">Sign in</button><button type="button" id="registerTab">Create account</button></div>
     <form id="loginForm"><div class="field"><label>Email address</label><div class="input-icon"><i class="fa-regular fa-envelope"></i><input name="email" type="email" placeholder="you@company.com" required autocomplete="username"></div></div><div class="field"><label>Password</label><div class="input-icon"><i class="fa-solid fa-lock"></i><input name="password" type="password" placeholder="Enter your password" required autocomplete="current-password"></div></div><button class="btn block" type="submit"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign in securely</button></form><div class="forgot-password-row"><button type="button" class="link" onclick="openPasswordRecovery()">Forgot password?</button></div>
@@ -455,12 +463,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
  </div>
 </div>
 <div id="appView" class="app hidden">
- <header class="topbar"><div class="top-left"><button type="button" id="mobileMenuBtn" class="btn ghost mobile-menu" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button><div class="logo-mark"><i class="fa-solid fa-briefcase"></i></div><div><div class="top-title">Talent Portal</div><div class="brand-sub">Candidate & Bench Sales Portal</div></div></div><div class="top-right"><span id="roleBadge" class="badge-role"></span><span id="userName" class="user-chip"></span><button class="btn ghost" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button></div></header>
+ <header class="topbar"><div class="top-left"><button type="button" id="mobileMenuBtn" class="btn ghost mobile-menu" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button><a class="top-brand-link" href="https://securebugs.github.io/TalentPortal/" aria-label="Open Talent Portal home"><img class="brand-logo-img" src="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png" alt="Talent Portal logo"><div><div class="top-title">Talent Portal</div><div class="brand-sub">Candidate & Bench Sales Portal</div></div></a></div><div class="top-right"><span id="roleBadge" class="badge-role"></span><span id="userName" class="user-chip"></span><button class="btn ghost" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button></div></header>
  <div id="mobileNavBackdrop" class="mobile-nav-backdrop hidden"></div>
  <div class="layout"><aside id="sidebar" class="sidebar"><div class="nav-label">WORKSPACE</div><div id="navItems"></div></aside><main id="mainContent" class="main"></main></div><footer class="portal-footer">Made with <span aria-label="love">❤️</span> by Nandan to help Bench Sales and Recruiters in the USA job market.</footer>
 </div>
 <div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
 <script>
+// v37: clickable Talent Portal logo on login and workspace header.
 // v34: serialized resource snapshots, searchable candidate picker, PO statuses and bulk delete.
 // v31: background sync and Payroll PO register.
 // v13: silently suppress the browser context menu; no toast is shown.

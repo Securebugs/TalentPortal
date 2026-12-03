@@ -768,7 +768,7 @@ function showApplicationTimeline(x){const h=Array.isArray(x.statusHistory)&&x.st
 function jobSkillsMarkup(raw){const skills=String(raw||"").split(/[,;|\n]+/).map(v=>v.trim()).filter(Boolean);return skills.length?`<div class="job-skills-list">${skills.map(v=>`<span class="public-job-skill">${esc(v)}</span>`).join("")}</div>`:'<span class="muted small">Not specified</span>'}
 function jobMetaMarkup(j){return `<div class="job-meta-grid"><div><i class="fa-solid fa-building"></i><span><strong>${esc(j.client||"Client not specified")}</strong></span></div><div><i class="fa-solid fa-location-dot"></i><span>${esc(j.location||"Location not specified")}</span></div><div><i class="fa-solid fa-house-laptop"></i><span>${esc(j.workMode||"Work mode not specified")}</span></div><div><i class="fa-solid fa-money-bill-wave"></i><span>${esc(j.rateRange||"Rate not specified")}</span></div><div><i class="fa-regular fa-calendar-check"></i><span>Published ${esc(fmtDate(j.createdAt||j.publishedAt))}</span></div></div>`}
 function sharePublicJob(id,channel){
- const j=(window.publicJobsCache||[]).find(x=>String(x.id)===String(id));if(!j)return;
+ const j=(window.publicJobsCache||[]).find(x=>String(x.id)===String(id))||(state.cache.jobs||[]).find(x=>String(x.id)===String(id))||(state.cache.applications||[]).find(x=>String(x.jobId)===String(id))?.job;if(!j)return;
  const url=new URL(window.location.href);url.searchParams.set("job",String(j.id));const link=url.toString();
  const title=j.title||"Job opportunity";
  const skills=String(j.requiredSkills||"").split(/[,;|\n]+/).map(v=>v.trim()).filter(Boolean);
@@ -789,7 +789,7 @@ function returnToPublicJobs(){const detail=$("#jobDetailsBackdrop");if(detail)de
 function renderJobDetailsModal(j,publicMode=false){
  const canApply=publicMode?true:!!state.user&&["Admin","Bench Sales"].includes(state.user.role)&&isJobAvailable(j);
  const applyAction=publicMode?`guestApply('${esc(j.id)}')`:`applyToJob('${esc(j.id)}')`;
- const detailMarkup=`<div class="public-job-overview-layer" id="jobDetailsBackdrop" ${publicMode?'data-public-mode="1"':''}><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions">${publicMode?`<button class="btn secondary" onclick="returnToPublicJobs()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`:`<button class="btn secondary" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> Back</button>`}${canApply?`<button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}</div></div></div>`;
+ const detailMarkup=`<div class="public-job-overview-layer" id="jobDetailsBackdrop" ${publicMode?'data-public-mode="1"':''}><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions">${publicMode?`<button class="btn secondary" onclick="returnToPublicJobs()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`:`<button class="btn secondary" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share link</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`}${canApply?`<button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}</div></div></div>`;
  if(publicMode){
    returnToPublicJobs();
    const jobs=$("#publicJobsBackdrop");if(!jobs)return;
@@ -2161,7 +2161,6 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
   }
   #modalRoot #publicJobsBackdrop>.modal{
     height:calc(100dvh - 8px)!important;
-    max-height:calc(100dvh - 8px)!important;
     margin:0 auto!important;
     box-sizing:border-box!important;
     display:flex!important;
@@ -3411,6 +3410,20 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
   #modalRoot>.public-job-overview-layer{padding:8px!important}
   #modalRoot>.public-job-overview-layer>.job-details-modal{
     width:100%!important;height:94vh!important;max-height:calc(100vh - 16px)!important;
+  }
+}
+</style>
+
+<style id="talent-portal-v106-candidate-picker-and-overview-share">
+/* Candidate picker: add 20px of horizontal breathing room on each side. */
+#modalRoot #candidateApplyBackdrop>.candidate-picker-modal{
+  padding-left:42px!important;
+  padding-right:42px!important;
+}
+@media(max-width:650px){
+  #modalRoot #candidateApplyBackdrop>.candidate-picker-modal{
+    padding-left:32px!important;
+    padding-right:32px!important;
   }
 }
 </style>

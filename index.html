@@ -774,7 +774,7 @@ function sharePublicJob(id,channel){
  const skills=String(j.requiredSkills||"").split(/[,;|\n]+/).map(v=>v.trim()).filter(Boolean);
  const hashtags=[...new Set([title,...skills].map(v=>String(v).replace(/[^a-zA-Z0-9]/g,"")).filter(Boolean))].slice(0,8).map(v=>"#"+v).join(" ");
  const details=[j.client?"Client: "+j.client:"",j.location?"Location: "+j.location:"",j.workMode?"Work mode: "+j.workMode:"",j.rateRange?"Rate: "+j.rateRange:""].filter(Boolean).join("\n");
- const text=`Hi, we are looking for ${title}!\\n\\n${details?details+"\\n\\n":""}Required skills: ${skills.join(", ")||"Please check the job description"}\\n\\nApply here: ${link}\\n\\n${hashtags}`;
+ const text=`Hi, we are looking for ${title}!\n\n${details?details+"\n\n":""}Required skills: ${skills.join(", ")||"Please check the job description"}\n\nApply here: ${link}\n\n${hashtags}`;
  if(channel==="linkedin"){
    const composer="https://www.linkedin.com/feed/?shareActive=true&text="+encodeURIComponent(text);
    window.open(composer,"_blank","noopener,noreferrer");
@@ -845,7 +845,7 @@ async function openPublicJobs(){
  catch(e){$("#publicJobsContent").innerHTML=`<div class="empty">Could not load jobs. ${esc(e.message)}</div>`}
 }
 function showPublicJobDetails(id){const j=(window.publicJobsCache||[]).find(x=>String(x.id)===String(id));if(!j)return;renderJobDetailsModal(j,true)}
-function guestApply(jobId){state.pendingPublicJob=jobId;closeModal();showAuth("login");toast("Please sign in or create an account to apply.")}
+function guestApply(jobId){state.pendingPublicJob=jobId;const root=$("#modalRoot");if(root)root.innerHTML="";showAuth("login");toast("Please sign in or create an account to apply.")}
 function closeMobileNav(){
  const side=$("#sidebar"),back=$("#mobileNavBackdrop"),btn=$("#mobileMenuBtn");
  if(side)side.classList.remove("open");
@@ -871,6 +871,8 @@ $("#mobileNavBackdrop")?.addEventListener("click",closeMobileNav);
 window.addEventListener("resize",()=>{if(window.innerWidth>650)closeMobileNav()});
 async function restoreSession(){if(!state.token||!state.user){sessionStorage.removeItem("steneral_portal_token");sessionStorage.removeItem("steneral_portal_user");return}try{await api("list",{resource:"dashboard"});openApp()}catch(e){sessionStorage.removeItem("steneral_portal_token");sessionStorage.removeItem("steneral_portal_user");state.token=null;state.user=null;showAuth("login")}}
 if(state.token&&state.user){$("#authView").classList.add("hidden");$("#appView").classList.remove("hidden");$("#mainContent").innerHTML='<div class="panel empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Restoring your session…</div>';restoreSession()}
+/* A shared ?job= link must open the public job directly, even on a fresh logged-out visit. */
+if(new URLSearchParams(window.location.search).has("job")){openPublicJobs()}
 setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 </script>
 

@@ -612,7 +612,7 @@ $("#registerTab").onclick=()=>showAuth("register");$("#loginTab").onclick=()=>sh
 const registerRole=$("#registerRole"),registerCompanyWrap=$("#registerCompanyWrap"),registerCompanyName=$("#registerCompanyName");
 if(registerRole)registerRole.onchange=()=>{const isBench=registerRole.value==="Bench Sales";registerCompanyWrap.classList.toggle("hidden",!isBench);registerCompanyName.required=isBench;if(!isBench)registerCompanyName.value=""};
 function toggleEmployerFields(select,wrap){if(!select||!wrap)return;const yes=select.value==="Yes";wrap.classList.toggle("hidden",!yes);wrap.querySelectorAll("input").forEach(input=>{input.required=yes;if(!yes)input.value=""})}
-$("#loginForm").onsubmit=async e=>{e.preventDefault();setBusy(true);try{const r=await api("login",formObj(e.target));state.cache={};state.dashboardSummary={};state.pages={};state.hasMore={};state.offsets={};state.loading={};state.sort={};state.page="dashboard";$("#modalRoot").innerHTML="";state.token=r.token;state.user=r.user;sessionStorage.setItem("steneral_portal_token",r.token);sessionStorage.setItem("steneral_portal_user",JSON.stringify(r.user));const fresh=await api("list",{resource:"dashboard"});state.dashboardSummary=fresh.summary||{};const pending=state.pendingPublicJob;state.pendingPublicJob=null;openApp(true);if(pending)setTimeout(()=>applyToJob(pending),250)}catch(x){toast(x.message,true)}finally{setBusy(false)}};
+$("#loginForm").onsubmit=async e=>{e.preventDefault();setBusy(true);try{const r=await api("login",formObj(e.target));state.cache={};state.dashboardSummary={};state.pages={};state.hasMore={};state.offsets={};state.loading={};state.sort={};state.page="dashboard";$("#modalRoot").innerHTML="";state.token=r.token;state.user=r.user;sessionStorage.setItem("steneral_portal_token",r.token);sessionStorage.setItem("steneral_portal_user",JSON.stringify(r.user));const fresh=await api("list",{resource:"dashboard"});state.dashboardSummary=fresh.summary||{};const pending=state.pendingPublicJob;state.pendingPublicJob=null;openApp(true);if(pending)setTimeout(()=>confirmSharedJobApply(pending),250)}catch(x){toast(x.message,true)}finally{setBusy(false)}};
 $("#registerForm").onsubmit=async e=>{e.preventDefault();setBusy(true);try{const r=await api("register",formObj(e.target));toast(r.message||"Account created successfully. You can sign in now.");e.target.reset();if(registerRole)registerRole.dispatchEvent(new Event("change"));showAuth("login")}catch(x){toast(x.message,true)}finally{setBusy(false)}};
 $("#logoutBtn").onclick=()=>{const oldToken=state.token;sessionStorage.removeItem("steneral_portal_token");sessionStorage.removeItem("steneral_portal_user");state.token=null;state.user=null;state.cache={};state.pages={};state.hasMore={};state.offsets={};state.loading={};$("#appView").classList.add("hidden");$("#authView").classList.remove("hidden");showAuth("login");toast("You have been signed out.");if(oldToken)api("logout",{},oldToken).catch(()=>{})};
 
@@ -869,10 +869,12 @@ function toggleMobileNav(){
 $("#mobileMenuBtn")?.addEventListener("click",toggleMobileNav);
 $("#mobileNavBackdrop")?.addEventListener("click",closeMobileNav);
 window.addEventListener("resize",()=>{if(window.innerWidth>650)closeMobileNav()});
-async function restoreSession(){if(!state.token||!state.user){sessionStorage.removeItem("steneral_portal_token");sessionStorage.removeItem("steneral_portal_user");return}try{await api("list",{resource:"dashboard"});openApp()}catch(e){sessionStorage.removeItem("steneral_portal_token");sessionStorage.removeItem("steneral_portal_user");state.token=null;state.user=null;showAuth("login")}}
+function clearSharedJobQuery(){if(new URLSearchParams(window.location.search).has("job"))history.replaceState(null,"",window.location.pathname+window.location.hash)}
+async function confirmSharedJobApply(jobId){const yes=await showConfirmModal({title:"Apply for this job?",message:"Would you like to apply for this job now?",confirmText:"Yes, apply",danger:false});clearSharedJobQuery();if(yes)await applyToJob(jobId)}
+async function restoreSession(){if(!state.token||!state.user){sessionStorage.removeItem("steneral_portal_token");sessionStorage.removeItem("steneral_portal_user");return}try{await api("list",{resource:"dashboard"});openApp();const sharedJobId=new URLSearchParams(window.location.search).get("job");if(sharedJobId)setTimeout(()=>confirmSharedJobApply(sharedJobId),250)}catch(e){sessionStorage.removeItem("steneral_portal_token");sessionStorage.removeItem("steneral_portal_user");state.token=null;state.user=null;showAuth("login")}}
 if(state.token&&state.user){$("#authView").classList.add("hidden");$("#appView").classList.remove("hidden");$("#mainContent").innerHTML='<div class="panel empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Restoring your session…</div>';restoreSession()}
 /* A shared ?job= link must open the public job directly, even on a fresh logged-out visit. */
-if(new URLSearchParams(window.location.search).has("job")){openPublicJobs()}
+if(new URLSearchParams(window.location.search).has("job")&&!(state.token&&state.user)){openPublicJobs()}
 setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 </script>
 
@@ -2120,6 +2122,31 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
   /* Leave a little extra space below the guest Available Jobs popup on phones. */
   #modalRoot #publicJobsBackdrop>.modal{
     padding-bottom:24px!important;
+  }
+}
+</style>
+
+
+<style id="talent-portal-v104-mobile-public-jobs-height">
+@media(max-width:650px){
+  #modalRoot #publicJobsBackdrop{
+    align-items:center!important;
+    padding:12px 12px 20px!important;
+    box-sizing:border-box!important;
+  }
+  #modalRoot #publicJobsBackdrop>.modal{
+    height:calc(100dvh - 44px)!important;
+    max-height:calc(100dvh - 44px)!important;
+    margin:0 auto!important;
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  #modalRoot #publicJobsBackdrop>.modal .public-jobs-scroll-body{
+    min-height:0!important;
+    flex:1 1 auto!important;
+    overflow-y:auto!important;
   }
 }
 </style>

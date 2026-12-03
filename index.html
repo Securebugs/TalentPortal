@@ -701,7 +701,7 @@ function isAdultDob(value){const parsed=parseDobClient(value);if(!parsed||parsed
 function dobDisplay(value){const v=String(value||"");const parsed=parseDobClient(v);if(/^\d{4}-\d{2}-\d{2}$/.test(parsed)){const [y,m,d]=parsed.split("-");return `${m}/${d}/${y}`}if(/^--\d{2}-\d{2}$/.test(parsed)){const [,m,d]=parsed.match(/^--(\d{2})-(\d{2})$/)||[];return m?`${m}/${d}`:v}return v}
 function openForm(p,item={}){const edit=!!item.id,fields=fieldsFor(p);if(!fields.length)return;const title=(p==="candidates"?"Candidate":p==="jobs"?"Job":p==="hotlists"?"Hotlist":"Profile");const hasEmployer=item.hasEmployer==="Yes"||!!(item.employerContactName||item.employerEmail||item.employerPhone||item.employerCompany);const selectedTerms=normalizeTaxClient(item.taxTerms);const employerHtml=`<div class="employer-details-grid ${hasEmployer?"":"hidden"}" id="recordEmployerDetails"><div class="field"><label>Employer name / contact name *</label><input name="employerContactName" value="${esc(item.employerContactName||"")}" placeholder="Employer contact name" maxlength="150" ${hasEmployer?"required":""}></div><div class="field"><label>Employer email *</label><input name="employerEmail" type="email" value="${esc(item.employerEmail||"")}" placeholder="employer@company.com" ${hasEmployer?"required":""}></div><div class="field"><label>Employer phone *</label><input name="employerPhone" value="${esc(item.employerPhone||"")}" placeholder="Employer phone" maxlength="30" ${hasEmployer?"required":""}></div><div class="field"><label>Employer company *</label><input name="employerCompany" value="${esc(item.employerCompany||"")}" placeholder="Company name" maxlength="200" ${hasEmployer?"required":""}></div></div>`;const html=fields.map(([k,l,t,req,opts])=>{const raw=item[k]||"",selected=k==="visaStatus"?visaFormValue(raw):k==="hasEmployer"?(hasEmployer?"Yes":"No"):raw;if(k==="__employerGroup")return employerHtml;if(t==="education"){const quals=["Bachelor","Masters","Post bachelors"];const chosen=String(item.educationQualifications||"").split(/[,|]/).map(x=>x.trim()).filter(Boolean);return `<div class="education-group"><div class="field" style="margin:0 0 8px"><label>${esc(l)}</label><div class="education-options">${quals.map(q=>`<label><input type="checkbox" data-education="${esc(q)}" ${chosen.includes(q)?"checked":""}> ${esc(q)}</label>`).join("")}</div></div>${quals.map(q=>{const key=q==="Bachelor"?"bachelorDetails":q==="Masters"?"mastersDetails":"postBachelorsDetails";const show=chosen.includes(q);return `<div class="field education-detail ${show?"":"hidden"}" data-education-detail="${esc(q)}"><label>${esc(q)} details *</label><input name="${key}" value="${esc(item[key]||"")}" placeholder="Enter qualification, university and year" ${show?"required":""}></div>`}).join("")}<input type="hidden" name="educationQualifications" id="educationQualificationsValue" value="${esc(chosen.join(", "))}"></div>`}if(t==="multiselect"){const chosen=String(item[k]||"").split(/[,;|]/).map(x=>x.trim()).filter(Boolean);const summary=chosen.length?chosen.join(", "):"Select one or more options";return `<div class="field multi-select-field"><label>${esc(l)}</label><details class="multi-select-dropdown"><summary><span data-multi-summary="${esc(k)}">${esc(summary)}</span><i class="fa-solid fa-chevron-down"></i></summary><div class="multi-select-options">${opts.map(o=>`<label><input type="checkbox" data-multi-field="${esc(k)}" value="${esc(o)}" ${chosen.includes(o)?"checked":""}> ${esc(o)}</label>`).join("")}</div></details><input type="hidden" name="${esc(k)}" value="${esc(chosen.join(", "))}"></div>`}if(t==="visacheck"){const chosen=normalizeVisaClient(item[k]);const first=chosen[0]||"";const otherText=/^Other:/i.test(first)?first.replace(/^Other:\s*/i,""):"";const selected=VISA_OPTIONS.includes(first)?first:(first?"Other":"");return `<div class="field visa-check-group"><label>${esc(l)} *</label><div class="tax-terms-options visa-options">${VISA_OPTIONS.map(o=>`<label><input type="radio" name="visaChoice" data-visa-option="${esc(o)}" value="${esc(o)}" ${selected===o?"checked":""}> ${esc(o)}</label>`).join("")}</div><div class="field ${selected==="Other"?"":"hidden"}" id="visaOtherWrap"><label>Specify other visa status</label><input id="visaOther" type="text" value="${esc(otherText)}" placeholder="Enter visa status"></div><input type="hidden" name="visaStatus" id="visaStatusValue" value="${esc(first)}"></div>`}if(k==="dob"){const rawDob=String(raw||"");const parsedRawDob=parseDobClient(rawDob);const iso=/^\d{4}-\d{2}-\d{2}$/.test(parsedRawDob)?parsedRawDob:"";const partial=parsedRawDob.startsWith("--")?dobDisplay(parsedRawDob):iso?dobDisplay(iso):rawDob;return `<div class="field"><label>${esc(l)}</label><div class="dob-input-row"><input name="dob" id="dobTextInput" type="text" inputmode="numeric" placeholder="MM/DD/YYYY or MM/DD" value="${esc(iso?dobDisplay(iso):partial)}"><label class="dob-calendar-wrap" title="Choose date"><i class="fa-regular fa-calendar"></i><input id="dobCalendarInput" type="date" value="${esc(iso)}" max="${eighteenYearsAgo()}" aria-label="Choose date of birth"></label></div><small class="muted">Enter MM/DD/YYYY or MM/DD. Year is optional.</small></div>`}if(t==="multicheck")return `<div class="tax-terms-group"><div class="field" style="margin:0 0 9px"><label>${esc(l)}</label><div class="tax-terms-options">${opts.map(o=>`<label><input type="checkbox" data-tax-term="${esc(o)}" ${selectedTerms.includes(o)?"checked":""}> ${esc(o)}</label>`).join("")}</div><input type="hidden" name="taxTerms" id="taxTermsValue" value="${esc(selectedTerms.join(", "))}"></div></div>`;return `<div class="field"><label>${esc(l)}${req?" *":""}</label>${t==="select"?`<select name="${k}" ${req?"required":""}>${(opts||[]).map(o=>`<option value="${esc(o)}" ${selected===o?"selected":""}>${esc(o)}</option>`).join("")}</select>${k==="visaStatus"?`<div class="other-visa-wrap ${selected==="Other"?"":"hidden"}" id="otherVisaWrap"><label>Specify visa status</label><input name="visaOther" id="visaOther" type="text" value="${esc(visaOtherValue(raw))}" placeholder="Enter visa status" ${selected==="Other"?"required":""}></div>`:""}`:t==="textarea"?`<textarea name="${k}" ${req?"required":""}>${esc(raw)}</textarea>`:`<input name="${k}" type="${t}" value="${esc(k==="phone"?String(raw).replace(/[^0-9+\-]/g,""):raw)}" ${k==="phone"?'inputmode="tel" pattern="[0-9+\-]*" placeholder="+1-312-375-7192" data-phone-input="1"':""} ${req?"required":""}>`}</div>`}).join("");$("#modalRoot").innerHTML=`<div class="modal-backdrop" id="modalBackdrop"><div class="modal ${p==="jobs"?"job-management-modal":""}"><div class="modal-head"><h2>${edit?"Edit":"Add"} ${title}</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><form id="recordForm"><input type="hidden" name="id" value="${esc(item.id||"")}"><input type="hidden" name="expectedUpdatedAt" value="${esc(item.updatedAt||"")}"><div class="modal-grid">${html}</div><div class="modal-foot"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save ${title}</button></div></form></div></div>`;
 $("#modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal()};const phoneInput=$("#recordForm [data-phone-input]");if(phoneInput)phoneInput.addEventListener("input",()=>{phoneInput.value=phoneInput.value.replace(/[^0-9+\-]/g,"")});const visaChecks=[...document.querySelectorAll("#recordForm [data-visa-option]")];const visaOtherWrap=$("#visaOtherWrap"),visaOtherInput=$("#visaOther"),visaHidden=$("#visaStatusValue");const syncVisa=()=>{const chosen=visaChecks.find(c=>c.checked)?.dataset.visaOption||"";let value=chosen;if(chosen==="Other"&&visaOtherInput?.value.trim())value="Other: "+visaOtherInput.value.trim();if(visaHidden)visaHidden.value=value;if(visaOtherWrap)visaOtherWrap.classList.toggle("hidden",chosen!=="Other")};visaChecks.forEach(c=>c.onchange=syncVisa);if(visaOtherInput)visaOtherInput.oninput=syncVisa;const dobText=$("#dobTextInput"),dobCalendar=$("#dobCalendarInput");if(dobCalendar)dobCalendar.onchange=()=>{if(dobText)dobText.value=dobCalendar.value?dobDisplay(dobCalendar.value):""};if(dobText)dobText.oninput=()=>{const parsed=parseDobClient(dobText.value);if(dobCalendar&&/^\d{4}-\d{2}-\d{2}$/.test(parsed))dobCalendar.value=parsed;else if(dobCalendar)dobCalendar.value=""};const visaSelect=$("#recordForm [name=visaStatus]");if(visaSelect)visaSelect.onchange=()=>{const wrap=$("#otherVisaWrap"),other=$("#visaOther"),show=visaSelect.value==="Other";wrap.classList.toggle("hidden",!show);other.required=show;if(!show)other.value=""};const employerSelect=$("#recordForm [name=hasEmployer]");if(employerSelect)employerSelect.onchange=()=>toggleEmployerFields(employerSelect,$("#recordEmployerDetails"));const taxChecks=[...document.querySelectorAll("#recordForm [data-tax-term]")];const syncTax=()=>{$("#taxTermsValue").value=taxChecks.filter(c=>c.checked).map(c=>c.dataset.taxTerm).join(", ")};taxChecks.forEach(c=>c.onchange=syncTax);const educationChecks=[...document.querySelectorAll("#recordForm [data-education]")];const syncEducation=()=>{const selected=educationChecks.filter(c=>c.checked).map(c=>c.dataset.education);$("#educationQualificationsValue").value=selected.join(", ");document.querySelectorAll("#recordForm [data-education-detail]").forEach(w=>{const show=selected.includes(w.dataset.educationDetail);w.classList.toggle("hidden",!show);const input=w.querySelector("input");input.required=show;if(!show)input.value=""})};educationChecks.forEach(c=>c.onchange=syncEducation);const multiFields=[...new Set([...document.querySelectorAll("#recordForm [data-multi-field]")].map(c=>c.dataset.multiField))];multiFields.forEach(key=>{const checks=[...document.querySelectorAll(`#recordForm [data-multi-field="${key}"]`)],hidden=$("#recordForm [name='"+key+"']"),summary=$(`[data-multi-summary="${key}"]`);const sync=()=>{const chosen=checks.filter(c=>c.checked).map(c=>c.value);hidden.value=chosen.join(", ");if(summary)summary.textContent=chosen.length?chosen.join(", "):"Select one or more options"};checks.forEach(c=>c.addEventListener("change",sync))});$("#recordForm").onsubmit=async e=>{e.preventDefault();if(state.busy)return;const submitForm=e.target,dobInput=submitForm.querySelector('[name="dob"]');if(dobInput&&dobInput.value&&!isAdultDob(dobInput.value)){toast("Enter a valid DOB; full dates must be for a candidate aged 18 or older.",true);dobInput.focus();return}setBusy(true);try{const data=formObj(submitForm);["visaCopyUrl","dlCopyUrl","resumeUrl","linkedinUrl","fileUrl"].forEach(k=>{if(data[k])data[k]=normalizePortalUrl(data[k])});if(dobCalendar?.value)data.dob=dobCalendar.value;const parsedDob=parseDobClient(data.dob);if(parsedDob==="INVALID")throw new Error("Enter DOB as MM/DD/YYYY or MM/DD.");if(parsedDob)data.dob=parsedDob;if(visaHidden)data.visaStatus=visaHidden.value;if(!data.visaStatus)throw new Error("Select at least one visa status.");if(state.user.role!=="Bench Sales"){if(data.hasEmployer!=="Yes"){data.hasEmployer="No";data.employerContactName="";data.employerEmail="";data.employerPhone="";data.employerCompany=""}else if(!data.employerContactName||!data.employerEmail||!data.employerPhone||!data.employerCompany){throw new Error("Please complete all four employer details, or select No.")}}await api("save",{resource:p,record:data});closeModal();toast(title+" saved successfully");delete state.cache[p];delete state.offsets[p];delete state.hasMore[p];state.cache[p]=undefined;await loadPage(p)}catch(x){toast(x.message,true)}finally{setBusy(false)}}}
-function closeModal(){$("#modalRoot").innerHTML=""}
+function closeModal(){const publicDetail=$("#jobDetailsBackdrop");if(publicDetail&&publicDetail.dataset.publicMode==="1"){publicDetail.remove();return}$("#modalRoot").innerHTML=""}
 async function deleteRecord(p,id){const ok=await showConfirmModal({title:"Delete record?",message:"This action cannot be undone. Are you sure you want to delete this record?",confirmText:"Delete"});if(!ok)return;try{await api("delete",{resource:p,id});toast("Record deleted");delete state.cache[p];delete state.offsets[p];delete state.hasMore[p];loadPage(p)}catch(e){toast(e.message,true)}}
 function editCandidateFromProfile(candidateId){const c=(state.cache.candidates||[]).find(x=>String(x.id)===String(candidateId))||(state.cache.applications||[]).find(x=>String(x.candidateId)===String(candidateId))?.candidate;if(!c){toast("Candidate data is not available in cache.",true);return}closeModal();openForm("candidates",c)}
 function showCandidateProfile(candidateId){const c=(state.cache.candidates||[]).find(x=>String(x.id)===String(candidateId))||(state.cache.applications||[]).find(x=>String(x.candidateId)===String(candidateId))?.candidate;if(!c){toast("Candidate profile is not available. Refresh the page and try again.",true);return}const admin=state.user.role==="Admin";const hidden=new Set(["passwordHash","salt"]);const entries=Object.entries(c).filter(([k])=>!hidden.has(k));const labelMap={id:"Candidate Record ID",candidateUserId:"Candidate User ID",submittedById:"Submitted By ID",submittedByName:"Submitted By",candidateAccount:"Candidate Account",candidateAccountEmail:"Candidate Account Email",createdAt:"Added On",updatedAt:"Last Updated",name:"Candidate Name",jobTitle:"Job Title",email:"Email",phone:"Phone",visaStatus:"Visa Status",taxTerms:"Tax Terms",location:"Location",workPreference:"Work Preference",rateRange:"Rate Range",educationQualifications:"Education / Qualifications",linkedinUrl:"LinkedIn",resumeUrl:"Resume",employerCompany:"Employer Company",employerContactName:"Employer Contact Name",employerEmail:"Employer Email",employerPhone:"Employer Phone",notes:"Notes",status:"Status"};const rows=entries.map(([k,v])=>{const value=v===null||v===undefined||String(v).trim()===""?'<span class="profile-empty">Not provided</span>':(/^(https?:\/\/|www\.)/i.test(String(v))||/^[a-z0-9.-]+\.[a-z]{2,}(?:[/?#]|$)/i.test(String(v)))?`<a href="${esc(normalizePortalUrl(v))}" target="_blank" rel="noopener">Open link <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`:esc(String(v));return `<div class="profile-detail"><span>${esc(labelMap[k]||labelize(k))}</span><strong>${value}</strong></div>`}).join("");$("#modalRoot").innerHTML=`<div class="modal-backdrop" id="candidateProfileBackdrop"><div class="modal candidate-profile-modal"><div class="modal-head"><h2><i class="fa-regular fa-id-card"></i> Candidate profile</h2><div class="actions">${(admin||state.user.role==="Bench Sales")?`<button class="btn secondary" title="Edit candidate" onclick="editCandidateFromProfile('${esc(c.id)}')"><i class="fa-solid fa-pen"></i></button>`:""}<button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div></div><section class="social-profile"><div class="social-profile-cover"></div><div class="social-profile-body"><div class="profile-avatar">${esc(profileInitials(c.name))}</div><div class="social-profile-heading"><div><h2>${esc(c.name||"Candidate")}</h2><p>${esc(c.jobTitle||"Professional profile")}</p></div><span class="pill green">${esc(c.status||"Active")}</span></div><div class="social-profile-details">${rows||'<div class="profile-empty">No candidate data available.</div>'}</div></div></section><div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Close</button></div></div></div>`;$("#candidateProfileBackdrop").onclick=e=>{if(e.target.id==="candidateProfileBackdrop")closeModal()}}
@@ -767,7 +767,39 @@ function editStatus(x){$("#modalRoot").innerHTML=`<div class="modal-backdrop" id
 function showApplicationTimeline(x){const h=Array.isArray(x.statusHistory)&&x.statusHistory.length?x.statusHistory:[{status:x.status||"Submitted",reason:"Application submitted",changedByName:x.submittedByName||"User",changedAt:x.appliedAt}];$("#modalRoot").innerHTML=`<div class="modal-backdrop" id="timelineBackdrop"><div class="modal"><div class="modal-head"><h2><i class="fa-regular fa-clock"></i> Application timeline</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted">${esc(x.candidateName||"Candidate")} · ${esc(x.jobTitle||"Job")}</p><div class="application-timeline">${h.map(item=>`<div class="timeline-item"><span class="timeline-dot"></span><div><strong>${esc(item.status||"Status update")}</strong><p>${esc(item.reason||"Status updated")}</p><small>${esc(item.changedByName||"Portal")} · ${esc(fmtDate(item.changedAt))}</small></div></div>`).join("")}</div><div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Close</button></div></div></div>`;$("#timelineBackdrop").onclick=e=>{if(e.target.id==="timelineBackdrop")closeModal()}}
 function jobSkillsMarkup(raw){const skills=String(raw||"").split(/[,;|\n]+/).map(v=>v.trim()).filter(Boolean);return skills.length?`<div class="job-skills-list">${skills.map(v=>`<span class="public-job-skill">${esc(v)}</span>`).join("")}</div>`:'<span class="muted small">Not specified</span>'}
 function jobMetaMarkup(j){return `<div class="job-meta-grid"><div><i class="fa-solid fa-building"></i><span><strong>${esc(j.client||"Client not specified")}</strong></span></div><div><i class="fa-solid fa-location-dot"></i><span>${esc(j.location||"Location not specified")}</span></div><div><i class="fa-solid fa-house-laptop"></i><span>${esc(j.workMode||"Work mode not specified")}</span></div><div><i class="fa-solid fa-money-bill-wave"></i><span>${esc(j.rateRange||"Rate not specified")}</span></div><div><i class="fa-regular fa-calendar-check"></i><span>Published ${esc(fmtDate(j.createdAt||j.publishedAt))}</span></div></div>`}
-function renderJobDetailsModal(j,publicMode=false){const canApply=publicMode?true:!!state.user&&state.user.role!=="Admin"&&isJobAvailable(j);const applyAction=publicMode?`guestApply('${esc(j.id)}')`:`applyToJob('${esc(j.id)}')`;$("#modalRoot").innerHTML=`<div class="modal-backdrop" id="jobDetailsBackdrop"><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="closeModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions"><button class="btn secondary" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}"><i class="fa-solid fa-arrow-left"></i> Back</button>${canApply?`<button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}</div></div></div>`;$("#jobDetailsBackdrop").onclick=e=>{if(e.target.id==="jobDetailsBackdrop")closeModal()}}
+function sharePublicJob(id,channel){
+ const j=(window.publicJobsCache||[]).find(x=>String(x.id)===String(id));if(!j)return;
+ const url=new URL(window.location.href);url.searchParams.set("job",String(j.id));const link=url.toString();
+ const title=j.title||"Job opportunity";
+ const text=`${title}${j.client?" at "+j.client:""}${j.location?" | "+j.location:""}\n\nView this job: ${link}`;
+ if(channel==="linkedin"){window.open("https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(link),"_blank","noopener,noreferrer");return}
+ if(channel==="email"){window.location.href="mailto:?subject="+encodeURIComponent("Job opportunity: "+title)+"&body="+encodeURIComponent(text);return}
+ if(navigator.share){navigator.share({title,text,url:link}).catch(()=>{});return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(()=>toast("Job link copied."),()=>toast("Unable to copy the job link.",true));return}
+ const temp=document.createElement("textarea");temp.value=link;document.body.appendChild(temp);temp.select();try{document.execCommand("copy");toast("Job link copied.")}catch(e){toast("Unable to copy the job link.",true)}temp.remove();
+}
+function returnToPublicJobs(){const detail=$("#jobDetailsBackdrop");if(detail)detail.remove();const jobs=$("#publicJobsBackdrop");if(jobs)jobs.classList.remove("public-jobs-detail-open")}
+function renderJobDetailsModal(j,publicMode=false){
+ const canApply=publicMode?true:!!state.user&&state.user.role!=="Admin"&&isJobAvailable(j);
+ const applyAction=publicMode?`guestApply('${esc(j.id)}')`:`applyToJob('${esc(j.id)}')`;
+ const detailMarkup=`<div class="modal-backdrop" id="jobDetailsBackdrop" ${publicMode?'data-public-mode="1"':''}><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions">${publicMode?`<button class="btn secondary" onclick="returnToPublicJobs()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`:`<button class="btn secondary" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> Back</button>`}${canApply?`<button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}</div></div></div>`;
+ if(publicMode){
+   returnToPublicJobs();
+   const jobs=$("#publicJobsBackdrop");if(!jobs)return;
+   jobs.classList.add("public-jobs-detail-open");
+   jobs.insertAdjacentHTML("beforeend",detailMarkup);
+   const backdrop=$("#jobDetailsBackdrop");backdrop.onclick=e=>{if(e.target.id==="jobDetailsBackdrop")returnToPublicJobs()};
+ }else{
+   $("#modalRoot").innerHTML=detailMarkup;
+   $("#jobDetailsBackdrop").onclick=e=>{if(e.target.id==="jobDetailsBackdrop")closeModal()};
+ }
+}
+function togglePublicJobShare(id,button){
+ const card=button.closest(".public-job-share-wrap");if(!card)return;
+ document.querySelectorAll(".public-job-share-wrap.open").forEach(x=>{if(x!==card)x.classList.remove("open")});
+ card.classList.toggle("open");
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".public-job-share-wrap"))document.querySelectorAll(".public-job-share-wrap.open").forEach(x=>x.classList.remove("open"))});
 function renderPublicJobsList(){
  const host=$("#publicJobsContent");if(!host)return;
  const all=window.publicJobsCache||[],q=String(window.publicJobsSearch||"").trim().toLowerCase();
@@ -775,21 +807,21 @@ function renderPublicJobsList(){
  const size=10,total=Math.max(1,Math.ceil(filtered.length/size));
  window.publicJobsPage=Math.min(Math.max(1,window.publicJobsPage||1),total);
  const page=window.publicJobsPage,rows=filtered.slice((page-1)*size,page*size);
- host.innerHTML=rows.length?rows.map(j=>`<article class="public-job-item"><div style="flex:1;min-width:0"><h4><i class="fa-solid fa-briefcase" style="color:var(--blue);margin-right:7px"></i>${esc(j.title||"Untitled role")}</h4><div class="public-job-meta"><span><i class="fa-solid fa-building"></i>${esc(j.client||"Client not specified")}</span><span><i class="fa-solid fa-location-dot"></i>${esc(j.location||"Location not specified")}</span><span><i class="fa-solid fa-house-laptop"></i>${esc(j.workMode||"Work mode not specified")}</span><span><i class="fa-solid fa-money-bill-wave"></i>${esc(j.rateRange||"Rate not specified")}</span></div><div class="public-job-skills">${jobSkillsMarkup(j.requiredSkills)}</div><div class="public-job-skills" style="margin-top:7px">${jobSkillsMarkup(j.taxTerms)}${jobSkillsMarkup(j.workingVisa)}</div></div><div class="actions"><button class="btn secondary" onclick="showPublicJobDetails('${esc(j.id)}')"><i class="fa-regular fa-eye"></i> View JD</button><button class="btn" onclick="guestApply('${esc(j.id)}')"><i class="fa-solid fa-paper-plane"></i> Apply</button></div></article>`).join(""):`<div class="empty">${q?"No jobs match your search.":"No open jobs are available right now."}</div>`;
+ host.innerHTML=rows.length?rows.map(j=>`<article class="public-job-item"><div style="flex:1;min-width:0"><h4><i class="fa-solid fa-briefcase" style="color:var(--blue);margin-right:7px"></i>${esc(j.title||"Untitled role")}</h4><div class="public-job-meta"><span><i class="fa-solid fa-building"></i>${esc(j.client||"Client not specified")}</span><span><i class="fa-solid fa-location-dot"></i>${esc(j.location||"Location not specified")}</span><span><i class="fa-solid fa-house-laptop"></i>${esc(j.workMode||"Work mode not specified")}</span><span><i class="fa-solid fa-money-bill-wave"></i>${esc(j.rateRange||"Rate not specified")}</span></div><div class="public-job-skills">${jobSkillsMarkup(j.requiredSkills)}</div><div class="public-job-skills" style="margin-top:7px">${jobSkillsMarkup(j.taxTerms)}${jobSkillsMarkup(j.workingVisa)}</div></div><div class="public-job-card-side"><button class="btn secondary" onclick="showPublicJobDetails('${esc(j.id)}')"><i class="fa-regular fa-eye"></i> View JD</button><button class="btn" onclick="guestApply('${esc(j.id)}')"><i class="fa-solid fa-paper-plane"></i> Apply</button><div class="public-job-share-wrap"><button class="btn secondary public-job-share-toggle" onclick="togglePublicJobShare('${esc(j.id)}',this)"><i class="fa-solid fa-share-nodes"></i> Share <i class="fa-solid fa-chevron-down"></i></button><div class="public-job-share-menu"><button onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-link"></i> Copy link</button><button onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn post</button><button onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button></div></div></div></article>`).join(""):`<div class="empty">${q?"No jobs match your search.":"No open jobs are available right now."}</div>`;
  const pages=[];const add=n=>pages.push(`<button class="${n===page?'active':''}" onclick="goPublicJobsPage(${n})">${n}</button>`);
  if(total<=7){for(let n=1;n<=total;n++)add(n)}else{add(1);if(page>3)pages.push('<span class="page-ellipsis">…</span>');for(let n=Math.max(2,page-1);n<=Math.min(total-1,page+1);n++)add(n);if(page<total-2)pages.push('<span class="page-ellipsis">…</span>');add(total)}
- host.insertAdjacentHTML("beforeend",`<div class="table-footer"><span class="muted small">Showing ${filtered.length?((page-1)*size+1):0}–${Math.min(page*size,filtered.length)} of ${filtered.length} jobs</span><div class="pagination"><button onclick="goPublicJobsPage(${page-1})" ${page===1?'disabled':''}><i class="fa-solid fa-chevron-left"></i> Previous</button>${pages.join("")}<button onclick="goPublicJobsPage(${page+1})" ${page===total?'disabled':''}>Next <i class="fa-solid fa-chevron-right"></i></button></div></div>`);
+ const pagination=$("#publicJobsPagination");if(pagination)pagination.innerHTML=`<div class="table-footer"><span class="muted small">Showing ${filtered.length?((page-1)*size+1):0}–${Math.min(page*size,filtered.length)} of ${filtered.length} jobs</span><div class="pagination"><button onclick="goPublicJobsPage(${page-1})" ${page===1?'disabled':''}><i class="fa-solid fa-chevron-left"></i> Previous</button>${pages.join("")}<button onclick="goPublicJobsPage(${page+1})" ${page===total?'disabled':''}>Next <i class="fa-solid fa-chevron-right"></i></button></div></div>`;
 }
 function goPublicJobsPage(page){window.publicJobsPage=page;renderPublicJobsList()}
 function publicJobsShell(){
- const root=$("#modalRoot");root.innerHTML=`<div class="modal-backdrop" id="publicJobsBackdrop"><div class="modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Available jobs</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted small">Explore current openings without creating an account. Sign in or create an account when you are ready to apply.</p><div class="public-jobs-toolbar"><input id="publicJobSearch" type="search" placeholder="Search jobs by title…" value="${esc(window.publicJobsSearch||"")}"></div><div id="publicJobsContent" class="public-job-list"></div></div></div>`;
+ const root=$("#modalRoot");root.innerHTML=`<div class="modal-backdrop" id="publicJobsBackdrop"><div class="modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Available jobs</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted small">Explore current openings without creating an account. Sign in or create an account when you are ready to apply.</p><div class="public-jobs-toolbar"><input id="publicJobSearch" type="search" placeholder="Search jobs by title…" value="${esc(window.publicJobsSearch||"")}"></div><div id="publicJobsScrollBody" class="public-jobs-scroll-body"><div id="publicJobsContent" class="public-job-list"></div></div><div id="publicJobsPagination" class="public-jobs-pagination"></div></div></div>`;
  $("#publicJobsBackdrop").onclick=e=>{if(e.target.id==="publicJobsBackdrop")closeModal()};
  $("#publicJobSearch").oninput=e=>{window.publicJobsSearch=e.target.value;window.publicJobsPage=1;renderPublicJobsList()};
 }
-function returnToPublicJobs(){publicJobsShell();renderPublicJobsList()}
+function returnToPublicJobs(){const detail=$("#jobDetailsBackdrop");if(detail)detail.remove();const jobs=$("#publicJobsBackdrop");if(jobs)jobs.classList.remove("public-jobs-detail-open")}
 async function openPublicJobs(){
  window.publicJobsSearch="";window.publicJobsPage=1;
- const root=$("#modalRoot");root.innerHTML=`<div class="modal-backdrop" id="publicJobsBackdrop"><div class="modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Available jobs</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted small">Explore current openings without creating an account. Sign in or create an account when you are ready to apply.</p><div class="public-jobs-toolbar"><input id="publicJobSearch" type="search" placeholder="Search jobs by title…"></div><div id="publicJobsContent" class="public-job-list"><div class="empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading available jobs…</div></div></div></div>`;
+ const root=$("#modalRoot");root.innerHTML=`<div class="modal-backdrop" id="publicJobsBackdrop"><div class="modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Available jobs</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted small">Explore current openings without creating an account. Sign in or create an account when you are ready to apply.</p><div class="public-jobs-toolbar"><input id="publicJobSearch" type="search" placeholder="Search jobs by title…"></div><div id="publicJobsScrollBody" class="public-jobs-scroll-body"><div id="publicJobsContent" class="public-job-list"><div class="empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading available jobs…</div></div></div><div id="publicJobsPagination" class="public-jobs-pagination"></div></div></div>`;
  $("#publicJobsBackdrop").onclick=e=>{if(e.target.id==="publicJobsBackdrop")closeModal()};
  try{const r=await api("publicJobs",{});window.publicJobsCache=r.items||[];$("#publicJobSearch").oninput=e=>{window.publicJobsSearch=e.target.value;window.publicJobsPage=1;renderPublicJobsList()};renderPublicJobsList()}
  catch(e){$("#publicJobsContent").innerHTML=`<div class="empty">Could not load jobs. ${esc(e.message)}</div>`}
@@ -1087,6 +1119,12 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 <script id="talent-portal-v46-modal-content-normalizer">
 (function(){
   function prepareModal(modal){
+    /* Public Jobs has its own fixed header, scrollable job list, and pagination footer.
+       Do not wrap its children in the generic modal-scroll-body. */
+    if(modal && modal.parentElement && modal.parentElement.id==="publicJobsBackdrop"){
+      modal.dataset.scrollReady="1";
+      return;
+    }
     if(!modal || modal.classList.contains("job-management-modal") || modal.dataset.scrollReady==="1") return;
     const head=Array.from(modal.children).find(el=>el.classList && el.classList.contains("modal-head"));
     const form=Array.from(modal.children).find(el=>el.tagName==="FORM");
@@ -1293,6 +1331,7 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
   }
   function normalize(modal){
     if(!modal || modal.dataset.v57ModalReady==='1')return;
+    if(modal.parentElement && modal.parentElement.id==='publicJobsBackdrop'){modal.dataset.v57ModalReady='1';return;}
     const head=modal.querySelector('.modal-head');
     if(head && head.parentElement!==modal) modal.insertBefore(head,modal.firstChild);
 
@@ -3020,5 +3059,226 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
     inset:auto!important;
     transform:none!important;
   }
+}
+</style>
+
+
+<style id="talent-portal-v95-public-jobs-layout-fix">
+/* Public Jobs is a dedicated three-row layout: fixed heading/search, scrolling jobs, fixed pagination. */
+#modalRoot #publicJobsBackdrop{
+  position:fixed!important;inset:0!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;padding:12px!important;
+}
+#modalRoot #publicJobsBackdrop>.modal{
+  display:flex!important;flex-direction:column!important;
+  width:min(1080px,calc(100vw - 24px))!important;
+  height:min(96dvh,960px)!important;max-height:calc(100dvh - 16px)!important;
+  min-height:0!important;overflow:hidden!important;padding:20px!important;
+  box-sizing:border-box!important;
+}
+#modalRoot #publicJobsBackdrop>.modal>.modal-head,
+#modalRoot #publicJobsBackdrop>.modal>p,
+#modalRoot #publicJobsBackdrop>.modal>.public-jobs-toolbar{
+  display:block!important;flex:0 0 auto!important;min-height:0!important;
+}
+#modalRoot #publicJobsBackdrop>.modal>.modal-head{margin:0 0 10px!important}
+#modalRoot #publicJobsBackdrop>.modal>p{margin:0 0 8px!important}
+#modalRoot #publicJobsBackdrop>.modal>.public-jobs-toolbar{margin:8px 0 12px!important}
+
+/* Middle row fills all remaining height. It is not itself the scroll surface. */
+#modalRoot #publicJobsBackdrop #publicJobsScrollBody.public-jobs-scroll-body{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;height:0!important;max-height:none!important;
+  width:100%!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+
+/* Scroll over any part of the job cards, not only the scrollbar gutter. */
+#modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  align-content:start!important;align-items:start!important;gap:14px!important;
+  flex:1 1 0!important;min-width:0!important;min-height:0!important;
+  height:0!important;max-height:none!important;width:100%!important;
+  margin:0!important;padding:2px 6px 12px 2px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;scrollbar-width:thin!important;
+  scrollbar-color:#315efb transparent!important;box-sizing:border-box!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item{
+  display:flex!important;width:100%!important;min-width:0!important;
+  min-height:0!important;height:auto!important;flex:none!important;
+  box-sizing:border-box!important;
+}
+
+/* Pagination stays as a separate bottom row and never scrolls with the cards. */
+#modalRoot #publicJobsBackdrop #publicJobsPagination.public-jobs-pagination{
+  display:block!important;position:relative!important;z-index:5!important;
+  flex:0 0 auto!important;width:100%!important;min-width:0!important;
+  min-height:54px!important;margin:0!important;padding:8px 2px 0!important;
+  overflow:visible!important;border-top:1px solid var(--line)!important;
+  background:#fff!important;box-sizing:border-box!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsPagination .table-footer{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;flex-wrap:wrap!important;position:static!important;
+  width:100%!important;margin:0!important;padding:0!important;
+  background:#fff!important;box-sizing:border-box!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsPagination .pagination{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  flex-wrap:wrap!important;margin:0!important;padding:0!important;
+}
+@media(max-width:650px){
+  #modalRoot #publicJobsBackdrop{padding:8px!important}
+  #modalRoot #publicJobsBackdrop>.modal{
+    width:calc(100vw - 12px)!important;height:calc(100dvh - 8px)!important;
+    max-height:calc(100dvh - 8px)!important;padding:14px!important;
+  }
+  #modalRoot #publicJobsBackdrop>.modal>.modal-head{margin-bottom:8px!important}
+  #modalRoot #publicJobsBackdrop>.modal>.public-jobs-toolbar{margin:7px 0 9px!important}
+  #modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list{
+    padding:2px 3px 8px 1px!important;gap:10px!important;
+  }
+  #modalRoot #publicJobsBackdrop #publicJobsPagination.public-jobs-pagination{
+    min-height:50px!important;padding:7px 0 0!important;
+  }
+  #modalRoot #publicJobsBackdrop #publicJobsPagination .table-footer{
+    justify-content:center!important;
+  }
+}
+</style>
+
+
+<style id="talent-portal-v96-public-jobs-visual-polish">
+/* Keep the Available jobs title and close control on one aligned header row. */
+#modalRoot #publicJobsBackdrop>.modal>.modal-head{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+}
+#modalRoot #publicJobsBackdrop>.modal>.modal-head h2{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1.25!important;
+}
+#modalRoot #publicJobsBackdrop>.modal>.modal-head>button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+}
+
+/* Give every rendered card its own natural-height row and visible separation. */
+#modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:14px!important;
+  padding:6px 8px 14px 3px!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  width:100%!important;
+  min-height:112px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:16px 18px!important;
+  border:1px solid #dbe5f2!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:0 2px 8px rgba(24,62,112,.07)!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item h4{
+  margin:0 0 8px!important;
+  line-height:1.4!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item .actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item .actions .btn{
+  white-space:nowrap!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list::-webkit-scrollbar{
+  width:9px!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list::-webkit-scrollbar-track{
+  background:#edf3fb!important;
+  border-radius:12px!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#2563eb 0%,#f28c28 100%)!important;
+  border:2px solid #edf3fb!important;
+  border-radius:12px!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(180deg,#1d4ed8 0%,#e87918 100%)!important;
+}
+#modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list{
+  scrollbar-width:thin!important;
+  scrollbar-color:#3975d7 #edf3fb!important;
+}
+@media(max-width:650px){
+  #modalRoot #publicJobsBackdrop>.modal>.modal-head h2{font-size:18px!important}
+  #modalRoot #publicJobsBackdrop #publicJobsContent.public-job-list{gap:10px!important;padding:5px 4px 10px 2px!important}
+  #modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item{
+    flex-direction:column!important;align-items:stretch!important;gap:12px!important;
+    min-height:0!important;padding:14px!important;
+  }
+  #modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item .actions{
+    justify-content:flex-start!important;flex-wrap:wrap!important;
+  }
+}
+</style>
+
+
+<style id="talent-portal-v99-public-jobs-and-overview">
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item{display:flex!important;align-items:flex-start!important;gap:16px!important}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-side{flex:0 0 132px!important;width:132px!important;min-width:132px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-side>.btn,#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-toggle{width:100%!important;min-width:0!important;justify-content:center!important;white-space:nowrap!important;padding:8px 9px!important;font-size:12px!important}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-wrap{position:relative!important;width:100%!important}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-menu{display:none;position:absolute;right:0;top:calc(100% + 5px);z-index:50;min-width:158px;padding:5px;background:#fff;border:1px solid #dce5f0;border-radius:10px;box-shadow:0 8px 22px rgba(25,45,75,.16)}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-wrap.open .public-job-share-menu{display:flex;flex-direction:column}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:#fff;color:var(--text);text-align:left;font:inherit;font-size:12px;cursor:pointer}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-menu button:hover{background:#fff3e7;color:#c76b12}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-actions{display:none!important}
+/* Blur the complete jobs modal only while the opaque JD overview is open. */
+#modalRoot #publicJobsBackdrop{isolation:isolate!important}
+#modalRoot #publicJobsBackdrop.public-jobs-detail-open>.modal{filter:blur(5px)!important;opacity:.72!important;pointer-events:none!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop{position:absolute!important;inset:0!important;z-index:100!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;overflow:hidden!important;background:rgba(13,27,48,.30)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop>.job-details-modal{width:min(900px,100%)!important;height:min(88%,820px)!important;max-height:calc(100% - 20px)!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#fff!important;opacity:1!important;filter:none!important;border:1px solid #dbe5f2!important;border-radius:16px!important;box-shadow:0 12px 36px rgba(10,25,48,.25)!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .modal-head,#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll,#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions{background:#fff!important;opacity:1!important;filter:none!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin!important;scrollbar-color:#ed922f #fff0df!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll::-webkit-scrollbar{width:9px!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll::-webkit-scrollbar-track{background:#fff0df!important;border-radius:10px!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2563eb 0%,#f28c28 100%)!important;border:2px solid #fff0df!important;border-radius:10px!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex-wrap:wrap!important;background:#fff!important;border-top:1px solid var(--line)!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions .btn{border-radius:9px!important;white-space:nowrap!important}
+@media(max-width:650px){
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item{flex-direction:row!important;align-items:flex-start!important;gap:9px!important}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-side{flex:0 0 108px!important;width:108px!important;min-width:108px!important}
+#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-side>.btn,#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-toggle{font-size:11px!important;padding:7px 5px!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop{padding:8px!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop>.job-details-modal{width:100%!important;height:100%!important;max-height:100%!important;border-radius:12px!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions{justify-content:stretch!important}
+#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions .btn{flex:1 1 calc(50% - 8px)!important}
 }
 </style>

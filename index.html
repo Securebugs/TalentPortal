@@ -771,8 +771,15 @@ function sharePublicJob(id,channel){
  const j=(window.publicJobsCache||[]).find(x=>String(x.id)===String(id));if(!j)return;
  const url=new URL(window.location.href);url.searchParams.set("job",String(j.id));const link=url.toString();
  const title=j.title||"Job opportunity";
- const text=`${title}${j.client?" at "+j.client:""}${j.location?" | "+j.location:""}\n\nView this job: ${link}`;
- if(channel==="linkedin"){window.open("https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(link),"_blank","noopener,noreferrer");return}
+ const skills=String(j.requiredSkills||"").split(/[,;|\n]+/).map(v=>v.trim()).filter(Boolean);
+ const hashtags=[...new Set([title,...skills].map(v=>String(v).replace(/[^a-zA-Z0-9]/g,"")).filter(Boolean))].slice(0,8).map(v=>"#"+v).join(" ");
+ const details=[j.client?"Client: "+j.client:"",j.location?"Location: "+j.location:"",j.workMode?"Work mode: "+j.workMode:"",j.rateRange?"Rate: "+j.rateRange:""].filter(Boolean).join("\n");
+ const text=`Hi, we are looking for ${title}!\\n\\n${details?details+"\\n\\n":""}Required skills: ${skills.join(", ")||"Please check the job description"}\\n\\nApply here: ${link}\\n\\n${hashtags}`;
+ if(channel==="linkedin"){
+   const composer="https://www.linkedin.com/feed/?shareActive=true&text="+encodeURIComponent(text);
+   window.open(composer,"_blank","noopener,noreferrer");
+   return
+ }
  if(channel==="email"){window.location.href="mailto:?subject="+encodeURIComponent("Job opportunity: "+title)+"&body="+encodeURIComponent(text);return}
  if(navigator.share){navigator.share({title,text,url:link}).catch(()=>{});return}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(()=>toast("Job link copied."),()=>toast("Unable to copy the job link.",true));return}
@@ -782,7 +789,7 @@ function returnToPublicJobs(){const detail=$("#jobDetailsBackdrop");if(detail)de
 function renderJobDetailsModal(j,publicMode=false){
  const canApply=publicMode?true:!!state.user&&state.user.role!=="Admin"&&isJobAvailable(j);
  const applyAction=publicMode?`guestApply('${esc(j.id)}')`:`applyToJob('${esc(j.id)}')`;
- const detailMarkup=`<div class="modal-backdrop" id="jobDetailsBackdrop" ${publicMode?'data-public-mode="1"':''}><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions">${publicMode?`<button class="btn secondary" onclick="returnToPublicJobs()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`:`<button class="btn secondary" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> Back</button>`}${canApply?`<button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}</div></div></div>`;
+ const detailMarkup=`<div class="public-job-overview-layer" id="jobDetailsBackdrop" ${publicMode?'data-public-mode="1"':''}><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions">${publicMode?`<button class="btn secondary" onclick="returnToPublicJobs()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`:`<button class="btn secondary" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> Back</button>`}${canApply?`<button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}</div></div></div>`;
  if(publicMode){
    returnToPublicJobs();
    const jobs=$("#publicJobsBackdrop");if(!jobs)return;
@@ -823,7 +830,18 @@ async function openPublicJobs(){
  window.publicJobsSearch="";window.publicJobsPage=1;
  const root=$("#modalRoot");root.innerHTML=`<div class="modal-backdrop" id="publicJobsBackdrop"><div class="modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Available jobs</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted small">Explore current openings without creating an account. Sign in or create an account when you are ready to apply.</p><div class="public-jobs-toolbar"><input id="publicJobSearch" type="search" placeholder="Search jobs by title…"></div><div id="publicJobsScrollBody" class="public-jobs-scroll-body"><div id="publicJobsContent" class="public-job-list"><div class="empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading available jobs…</div></div></div><div id="publicJobsPagination" class="public-jobs-pagination"></div></div></div>`;
  $("#publicJobsBackdrop").onclick=e=>{if(e.target.id==="publicJobsBackdrop")closeModal()};
- try{const r=await api("publicJobs",{});window.publicJobsCache=r.items||[];$("#publicJobSearch").oninput=e=>{window.publicJobsSearch=e.target.value;window.publicJobsPage=1;renderPublicJobsList()};renderPublicJobsList()}
+ try{
+   const r=await api("publicJobs",{});
+   window.publicJobsCache=r.items||[];
+   $("#publicJobSearch").oninput=e=>{window.publicJobsSearch=e.target.value;window.publicJobsPage=1;renderPublicJobsList()};
+   renderPublicJobsList();
+   const linkedJobId=new URLSearchParams(window.location.search).get("job");
+   if(linkedJobId){
+     const linkedJob=window.publicJobsCache.find(x=>String(x.id)===String(linkedJobId));
+     if(linkedJob)showPublicJobDetails(linkedJob.id);
+     else toast("This job is no longer available.",true);
+   }
+ }
  catch(e){$("#publicJobsContent").innerHTML=`<div class="empty">Could not load jobs. ${esc(e.message)}</div>`}
 }
 function showPublicJobDetails(id){const j=(window.publicJobsCache||[]).find(x=>String(x.id)===String(id));if(!j)return;renderJobDetailsModal(j,true)}
@@ -3261,24 +3279,25 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 #modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-menu button:hover{background:#fff3e7;color:#c76b12}
 #modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-actions{display:none!important}
 /* Blur the complete jobs modal only while the opaque JD overview is open. */
-#modalRoot #publicJobsBackdrop{isolation:isolate!important}
-#modalRoot #publicJobsBackdrop.public-jobs-detail-open>.modal{filter:blur(5px)!important;opacity:.72!important;pointer-events:none!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop{position:absolute!important;inset:0!important;z-index:100!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;overflow:hidden!important;background:rgba(13,27,48,.30)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop>.job-details-modal{width:min(900px,100%)!important;height:min(88%,820px)!important;max-height:calc(100% - 20px)!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#fff!important;opacity:1!important;filter:none!important;border:1px solid #dbe5f2!important;border-radius:16px!important;box-shadow:0 12px 36px rgba(10,25,48,.25)!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .modal-head,#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll,#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions{background:#fff!important;opacity:1!important;filter:none!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin!important;scrollbar-color:#ed922f #fff0df!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll::-webkit-scrollbar{width:9px!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll::-webkit-scrollbar-track{background:#fff0df!important;border-radius:10px!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2563eb 0%,#f28c28 100%)!important;border:2px solid #fff0df!important;border-radius:10px!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex-wrap:wrap!important;background:#fff!important;border-top:1px solid var(--line)!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions .btn{border-radius:9px!important;white-space:nowrap!important}
+#modalRoot #publicJobsBackdrop{isolation:isolate!important;box-shadow:none!important}
+#modalRoot #publicJobsBackdrop>.modal{box-shadow:none!important;filter:none!important}
+#modalRoot #publicJobsBackdrop.public-jobs-detail-open>.modal{filter:blur(9px)!important;opacity:.38!important;pointer-events:none!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer{position:absolute!important;inset:0!important;z-index:100!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;overflow:hidden!important;background:rgba(13,27,48,.34)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;box-shadow:none!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer>.job-details-modal{width:min(900px,100%)!important;height:min(88%,820px)!important;max-height:calc(100% - 20px)!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#fff!important;opacity:1!important;filter:none!important;border:1px solid #dbe5f2!important;border-radius:16px!important;box-shadow:0 12px 36px rgba(10,25,48,.25)!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .modal-head,#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-scroll,#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-actions{background:#fff!important;opacity:1!important;filter:none!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin!important;scrollbar-color:#ed922f #fff0df!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-scroll::-webkit-scrollbar{width:9px!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-scroll::-webkit-scrollbar-track{background:#fff0df!important;border-radius:10px!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2563eb 0%,#f28c28 100%)!important;border:2px solid #fff0df!important;border-radius:10px!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex-wrap:wrap!important;background:#fff!important;border-top:1px solid var(--line)!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-actions .btn{border-radius:9px!important;white-space:nowrap!important}
 @media(max-width:650px){
 #modalRoot #publicJobsBackdrop #publicJobsContent .public-job-item{flex-direction:row!important;align-items:flex-start!important;gap:9px!important}
 #modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-side{flex:0 0 108px!important;width:108px!important;min-width:108px!important}
 #modalRoot #publicJobsBackdrop #publicJobsContent .public-job-card-side>.btn,#modalRoot #publicJobsBackdrop #publicJobsContent .public-job-share-toggle{font-size:11px!important;padding:7px 5px!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop{padding:8px!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop>.job-details-modal{width:100%!important;height:100%!important;max-height:100%!important;border-radius:12px!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions{justify-content:stretch!important}
-#modalRoot #publicJobsBackdrop #jobDetailsBackdrop .job-details-actions .btn{flex:1 1 calc(50% - 8px)!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer{padding:8px!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer>.job-details-modal{width:100%!important;height:100%!important;max-height:100%!important;border-radius:12px!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-actions{justify-content:stretch!important}
+#modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-actions .btn{flex:1 1 calc(50% - 8px)!important}
 }
 </style>

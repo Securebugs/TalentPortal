@@ -221,6 +221,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 .job-details-top-apply{display:flex;justify-content:flex-end;margin:-3px -2px 14px;padding:9px 2px;background:var(--card);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
 .job-details-top-apply .btn{font-weight:800;min-height:42px}
 @media(max-width:650px){.public-job-item{flex-direction:column;align-items:stretch}.public-job-item .actions{width:100%}.public-job-item .actions .btn{flex:1}.job-details-modal{max-height:94vh}.job-detail-title{font-size:22px}.job-details-scroll{padding:14px}.job-meta-grid{grid-template-columns:1fr}.job-details-actions{padding:11px 14px}.job-details-actions .btn{flex:1;min-width:0}}
+/* v110: Logged-in mobile footer follows the original guest (v107) order and button styling. */
+@media(max-width:650px){
+  /* Match the v107 guest footer sequence: Back, Share, LinkedIn, Email, Apply now. */
+  #modalRoot .job-details-modal > .job-details-actions{display:flex!important;flex-wrap:wrap!important}
+  #modalRoot .job-details-modal > .job-details-actions > button:first-child{order:1}
+  #modalRoot .job-details-modal > .job-details-actions .job-details-share-link{order:2}
+  #modalRoot .job-details-modal > .job-details-actions .job-details-share-linkedin{order:3}
+  #modalRoot .job-details-modal > .job-details-actions .job-details-share-email{order:4}
+  #modalRoot .job-details-modal > .job-details-actions .job-details-apply-footer{order:5}
+}
 
 
 /* v8: colourful skill badges and consistent table pagination */
@@ -789,16 +799,28 @@ function returnToPublicJobs(){const detail=$("#jobDetailsBackdrop");if(detail)de
 function renderJobDetailsModal(j,publicMode=false){
  const canApply=publicMode?true:!!state.user&&["Admin","Bench Sales"].includes(state.user.role)&&isJobAvailable(j);
  const applyAction=publicMode?`guestApply('${esc(j.id)}')`:`applyToJob('${esc(j.id)}')`;
- const detailMarkup=`<div class="public-job-overview-layer" id="jobDetailsBackdrop" ${publicMode?'data-public-mode="1"':''}><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions">${publicMode?`<button class="btn secondary" onclick="returnToPublicJobs()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`:`<button class="btn secondary" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share link</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button>`}${canApply?`<button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}</div></div></div>`;
+ const detailMarkup=`<div class="public-job-overview-layer" id="jobDetailsBackdrop" ${publicMode?'data-public-mode="1"':''}><div class="modal job-details-modal"><div class="modal-head"><h2><i class="fa-solid fa-briefcase"></i> Job overview</h2>${canApply?`<div class="job-details-top-apply"><button class="btn" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply for this job</button></div>`:""}<button class="btn ghost" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="job-details-scroll"><h2 class="job-detail-title">${esc(j.title||"Untitled role")}</h2><div class="job-detail-kicker"><i class="fa-solid fa-circle-check"></i> ${esc(j.status||"Open")} opportunity</div>${jobMetaMarkup(j)}<section class="job-skills-section"><h3><i class="fa-solid fa-code"></i> Required skills</h3>${jobSkillsMarkup(j.requiredSkills)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Tax Terms</h3>${jobSkillsMarkup(j.taxTerms)}</section><section class="job-terms-section"><h3><i class="fa-solid fa-passport"></i> Working Visa</h3>${jobSkillsMarkup(j.workingVisa)}</section><section class="job-description"><h3><i class="fa-solid fa-file-lines"></i> Job description</h3><div>${esc(j.jd||"No job description provided.")}</div></section></div><div class="job-details-actions"><button class="btn secondary" onclick="${publicMode?'returnToPublicJobs()':'closeModal()'}"><i class="fa-solid fa-arrow-left"></i> Back</button>${canApply?`<button class="btn job-details-apply-footer" onclick="${applyAction}"><i class="fa-solid fa-paper-plane"></i> Apply now</button>`:""}<button class="btn secondary job-details-share-link" onclick="sharePublicJob('${esc(j.id)}','link')"><i class="fa-solid fa-share-nodes"></i> Share</button><button class="btn secondary job-details-share-linkedin" onclick="sharePublicJob('${esc(j.id)}','linkedin')"><i class="fa-brands fa-linkedin"></i> LinkedIn</button><button class="btn secondary job-details-share-email" onclick="sharePublicJob('${esc(j.id)}','email')"><i class="fa-solid fa-envelope"></i> Email</button></div></div></div>`;
  if(publicMode){
    returnToPublicJobs();
    const jobs=$("#publicJobsBackdrop");if(!jobs)return;
    jobs.classList.add("public-jobs-detail-open");
    jobs.insertAdjacentHTML("beforeend",detailMarkup);
-   const backdrop=$("#jobDetailsBackdrop");backdrop.onclick=e=>{if(e.target.id==="jobDetailsBackdrop")returnToPublicJobs()};
+   const backdrop=$("#jobDetailsBackdrop");
+   const modal=backdrop.querySelector(".job-details-modal");
+   modal.addEventListener("click",e=>e.stopPropagation());
+   const scrollBody=backdrop.querySelector(".job-details-scroll");
+   scrollBody.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+   scrollBody.addEventListener("touchmove",e=>e.stopPropagation(),{passive:true});
+   backdrop.onclick=e=>{if(e.target.id==="jobDetailsBackdrop")returnToPublicJobs()};
  }else{
    $("#modalRoot").innerHTML=detailMarkup;
-   $("#jobDetailsBackdrop").onclick=e=>{if(e.target.id==="jobDetailsBackdrop")closeModal()};
+   const backdrop=$("#jobDetailsBackdrop");
+   const modal=backdrop.querySelector(".job-details-modal");
+   modal.addEventListener("click",e=>e.stopPropagation());
+   const scrollBody=backdrop.querySelector(".job-details-scroll");
+   scrollBody.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+   scrollBody.addEventListener("touchmove",e=>e.stopPropagation(),{passive:true});
+   backdrop.onclick=e=>{if(e.target.id==="jobDetailsBackdrop")closeModal()};
  }
 }
 function togglePublicJobShare(id,button){
@@ -2175,6 +2197,29 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 }
 </style>
 
+
+<style id="talent-portal-v112-logged-in-mobile-footer-match">
+/* Match the guest Job Overview footer's mobile up/down (two-row) button layout.
+   Only the logged-in standalone overview is targeted; guest and desktop stay unchanged. */
+@media(max-width:650px){
+  #modalRoot>.public-job-overview-layer .job-details-actions{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:8px!important;
+    flex-wrap:wrap!important;
+    background:#fff!important;
+    border-top:1px solid var(--line)!important;
+  }
+  #modalRoot>.public-job-overview-layer .job-details-actions .btn{
+    flex:1 1 calc(50% - 8px)!important;
+    min-width:0!important;
+    border-radius:9px!important;
+    white-space:nowrap!important;
+  }
+}
+</style>
+
 </body>
 <style id="talent-portal-v44-modal-chrome-gap-fix">
 /* Extend the pinned header/footer backgrounds across the modal's padded edges,
@@ -3424,6 +3469,58 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
   #modalRoot #candidateApplyBackdrop>.candidate-picker-modal{
     padding-left:32px!important;
     padding-right:32px!important;
+  }
+}
+
+/* v108: Keep authenticated Job Overview above the workspace, isolate its
+   touch/click area, and allow the details body to scroll independently. */
+@media(max-width:650px){
+  #modalRoot>.public-job-overview-layer{
+    position:fixed!important;
+    inset:64px 0 0 0!important;
+    z-index:99999!important;
+    display:flex!important;
+    align-items:stretch!important;
+    justify-content:center!important;
+    padding:8px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    pointer-events:auto!important;
+    touch-action:pan-y!important;
+    overscroll-behavior:contain!important;
+    isolation:isolate!important;
+    background:rgba(13,27,48,.42)!important;
+    -webkit-backdrop-filter:blur(4px)!important;
+    backdrop-filter:blur(4px)!important;
+  }
+  #modalRoot>.public-job-overview-layer>.job-details-modal{
+    position:relative!important;
+    z-index:1!important;
+    width:100%!important;
+    height:100%!important;
+    max-height:100%!important;
+    min-height:0!important;
+    margin:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+    pointer-events:auto!important;
+    background:#fff!important;
+  }
+  #modalRoot>.public-job-overview-layer>.job-details-modal>.modal-head,
+  #modalRoot>.public-job-overview-layer>.job-details-modal>.job-details-actions{
+    flex:0 0 auto!important;
+  }
+  #modalRoot>.public-job-overview-layer>.job-details-modal>.job-details-scroll{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    height:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain!important;
+    touch-action:pan-y!important;
+    pointer-events:auto!important;
   }
 }
 </style>

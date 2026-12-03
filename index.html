@@ -2102,6 +2102,28 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 }
 </style>
 
+
+
+<style id="talent-portal-v103-modal-horizontal-and-mobile-bottom-spacing">
+/* Add breathing room on both sides of the Application timeline and confirmation dialogs. */
+#modalRoot #timelineBackdrop>.modal,
+#modalRoot #confirmActionBackdrop>.modal{
+  padding-left:32px!important;
+  padding-right:32px!important;
+}
+@media(max-width:650px){
+  #modalRoot #timelineBackdrop>.modal,
+  #modalRoot #confirmActionBackdrop>.modal{
+    padding-left:24px!important;
+    padding-right:24px!important;
+  }
+  /* Leave a little extra space below the guest Available Jobs popup on phones. */
+  #modalRoot #publicJobsBackdrop>.modal{
+    padding-bottom:24px!important;
+  }
+}
+</style>
+
 </body>
 <style id="talent-portal-v44-modal-chrome-gap-fix">
 /* Extend the pinned header/footer backgrounds across the modal's padded edges,
@@ -3092,7 +3114,7 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 }
 #modalRoot #publicJobsBackdrop>.modal{
   display:flex!important;flex-direction:column!important;
-  width:min(1080px,calc(100vw - 24px))!important;
+  width:min(1120px,calc(100vw - 24px))!important;
   height:min(96dvh,960px)!important;max-height:calc(100dvh - 16px)!important;
   min-height:0!important;overflow:hidden!important;padding:20px!important;
   box-sizing:border-box!important;
@@ -3301,5 +3323,42 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 #modalRoot #publicJobsBackdrop .public-job-overview-layer>.job-details-modal{width:100%!important;height:100%!important;max-height:100%!important;border-radius:12px!important}
 #modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-actions{justify-content:stretch!important}
 #modalRoot #publicJobsBackdrop .public-job-overview-layer .job-details-actions .btn{flex:1 1 calc(50% - 8px)!important}
+}
+</style>
+
+
+<style id="talent-portal-v102-admin-job-overview-fix">
+/* The same Job Overview markup is also used from authenticated Job Management.
+   Give that standalone layer its own full-screen overlay and centered modal styling. */
+#modalRoot>.public-job-overview-layer{
+  position:fixed!important;inset:0!important;z-index:1200!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:16px!important;overflow:hidden!important;
+  background:rgba(13,27,48,.42)!important;
+  backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important;
+  box-sizing:border-box!important;
+}
+#modalRoot>.public-job-overview-layer>.job-details-modal{
+  position:relative!important;width:min(850px,100%)!important;
+  height:min(88vh,820px)!important;max-height:calc(100vh - 32px)!important;
+  min-height:0!important;display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;background:var(--card,#fff)!important;
+  border:1px solid var(--line,#dbe5f2)!important;border-radius:16px!important;
+  box-shadow:0 16px 48px rgba(10,25,48,.28)!important;
+}
+#modalRoot>.public-job-overview-layer .modal-head,
+#modalRoot>.public-job-overview-layer .job-details-scroll,
+#modalRoot>.public-job-overview-layer .job-details-actions{
+  background:var(--card,#fff)!important;opacity:1!important;filter:none!important;
+}
+#modalRoot>.public-job-overview-layer .job-details-scroll{
+  flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+}
+#modalRoot>.public-job-overview-layer .job-details-actions{flex:0 0 auto!important}
+@media(max-width:650px){
+  #modalRoot>.public-job-overview-layer{padding:8px!important}
+  #modalRoot>.public-job-overview-layer>.job-details-modal{
+    width:100%!important;height:94vh!important;max-height:calc(100vh - 16px)!important;
+  }
 }
 </style>

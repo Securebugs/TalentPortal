@@ -622,7 +622,7 @@ tbody tr:hover{background:#f5f9ff}
  </div>
 </div>
 <div id="appView" class="app hidden">
- <header class="topbar"><div class="top-left"><button type="button" id="mobileMenuBtn" class="btn ghost mobile-menu" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button><a class="top-brand-link" href="https://securebugs.github.io/TalentPortal/" aria-label="Open Talent Portal home"><img class="brand-logo-img" src="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png" alt="Talent Portal logo"><div><div class="top-title">Talent Portal</div><div class="brand-sub">Candidate & Bench Sales Portal</div></div></a></div><div class="top-marquee-wrap" aria-label="Announcements"><div id="topMarquee" class="top-marquee" title="Announcement area">&nbsp;</div></div><div class="top-right"><div class="profile-menu" id="profileMenu"><button type="button" class="profile-menu-trigger" id="profileMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu"><i class="fa-solid fa-user"></i><i class="fa-solid fa-chevron-down profile-menu-arrow" aria-hidden="true"></i></button><div class="profile-menu-dropdown hidden" id="profileMenuDropdown" role="menu"><div class="profile-menu-identity"><strong id="profileMenuName">User</strong><span id="profileMenuRole" class="profile-role-pill">User</span></div><button type="button" class="profile-menu-item" id="profileSettingsBtn" role="menuitem"><i class="fa-solid fa-gear"></i><span>Settings</span></button><button type="button" class="profile-menu-item logout-item" id="logoutBtn" role="menuitem"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span></button></div></div><span id="roleBadge" class="badge-role hidden"></span><span id="userName" class="user-chip hidden"></span></div></header>
+ <header class="topbar"><div class="top-left"><button type="button" id="mobileMenuBtn" class="btn ghost mobile-menu" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button><a class="top-brand-link" href="https://securebugs.github.io/TalentPortal/" aria-label="Open Talent Portal home"><img class="brand-logo-img" src="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png" alt="Talent Portal logo"><div><div class="top-title">Talent Portal</div><div class="brand-sub">Candidate & Bench Sales Portal</div></div></a></div><div class="top-marquee-wrap" aria-label="Announcements"><div id="topMarquee" class="top-marquee" title="Announcement area">&nbsp;</div></div><div class="top-right"><div class="profile-menu" id="profileMenu"><button type="button" class="profile-menu-trigger" id="profileMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu"><i class="fa-solid fa-user-tie profile-menu-user-icon"></i><i class="fa-solid fa-chevron-down profile-menu-arrow" aria-hidden="true"></i></button><div class="profile-menu-dropdown hidden" id="profileMenuDropdown" role="menu"><div class="profile-menu-identity"><strong id="profileMenuName">User</strong><span id="profileMenuRole" class="profile-role-pill">User</span></div><button type="button" class="profile-menu-item" id="profileSettingsBtn" role="menuitem"><i class="fa-solid fa-gear"></i><span>Settings</span></button><button type="button" class="profile-menu-item logout-item" id="logoutBtn" role="menuitem"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span></button></div></div><span id="roleBadge" class="badge-role hidden"></span><span id="userName" class="user-chip hidden"></span></div></header>
  <div id="mobileNavBackdrop" class="mobile-nav-backdrop hidden"></div>
  <div class="layout"><aside id="sidebar" class="sidebar"><div class="nav-label">WORKSPACE</div><div id="navItems"></div></aside><main id="mainContent" class="main"></main></div><footer class="portal-footer">Made with <span aria-label="love">❤️</span> by Nandan to help Bench Sales and Recruiters in the USA job market.</footer>
 </div>
@@ -705,7 +705,17 @@ function buildMarqueeSandboxDocument(raw,frameId,preview=false,centerContent=fal
  const baseCss=centerContent?`html,body{margin:0;padding:0;width:100%;min-width:0;min-height:100%;height:100%;overflow:hidden;background:transparent}body{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-family:Arial,sans-serif}#tpMarqueeRoot{display:inline-block;width:max-content;min-width:0;max-width:100%;white-space:nowrap}img,video,canvas,svg{max-width:none!important}`:`html,body{margin:0;padding:0;width:max-content;min-width:0;min-height:100%;height:100%;overflow:hidden;background:transparent}body{display:flex;align-items:center;white-space:nowrap;font-family:Arial,sans-serif}#tpMarqueeRoot{display:inline-block;width:max-content;min-width:0;white-space:nowrap}img,video,canvas,svg{max-width:none!important}`;
  const reportScript=preview?"":`<script>(function(){const id=${JSON.stringify(safeId)};const root=document.getElementById('tpMarqueeRoot');function report(){if(!root)return;const r=root.getBoundingClientRect();const w=Math.ceil(Math.max(r.width,root.scrollWidth,document.body.scrollWidth,document.documentElement.scrollWidth));const h=Math.ceil(Math.max(r.height,root.scrollHeight,document.body.scrollHeight,document.documentElement.scrollHeight));parent.postMessage({type:'tp-marquee-size',id:id,width:w,height:h},'*')}if(window.ResizeObserver&&root)new ResizeObserver(report).observe(root);window.addEventListener('load',()=>setTimeout(report,40));document.addEventListener('DOMContentLoaded',()=>setTimeout(report,40));setTimeout(report,120);setTimeout(report,500)})();<\/script>`;
  const previewCss=preview?"body{height:100px;min-height:100px;align-items:center;padding:0 8px;box-sizing:border-box}":"";
- return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src https: data: blob:; img-src https: data: blob:; media-src https: data: blob:; style-src 'unsafe-inline' https:; script-src 'unsafe-inline' https:; font-src https: data:; connect-src https:; frame-src https: data:;"><style>${baseCss}${previewCss}</style></head><body><div id="tpMarqueeRoot">${String(raw||"")}</div>${reportScript}</body></html>`;
+ return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src https: data: blob:; img-src https: data: blob:; media-src https: data: blob:; style-src 'unsafe-inline' https:; script-src 'unsafe-inline' https:; font-src https: data:; connect-src https:; frame-src https: data:;"><style>${baseCss}${previewCss}</style></head><body><div id="tpMarqueeRoot">${String(raw||"")}</div>${reportScript}
+<style id="talent-portal-v163-profile-navbar-cleanup">
+/* Keep the profile control entirely within the navbar; remove the stray hover bridge/square beneath it. */
+#appView>.topbar>.top-right{position:relative!important;display:flex!important;align-items:center!important;align-self:stretch!important}
+#appView .profile-menu{position:relative!important;display:flex!important;align-items:center!important;align-self:center!important;height:44px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#appView .profile-menu::before,#appView .profile-menu::after{content:none!important;display:none!important}
+#appView .profile-menu-dropdown{position:absolute!important;top:calc(100% + 6px)!important;right:0!important;z-index:500!important}
+#appView .profile-menu-dropdown.hidden{display:none!important}
+</style>
+
+</body></html>`;
 }
 function syncSignInDecorationFrame(htmlRaw){
  const auth=$("#authView");if(!auth)return;if(auth.classList.contains("hidden")){const hiddenFrame=auth.querySelector(".signin-decoration-frame");if(hiddenFrame)hiddenFrame.remove();return}
@@ -716,7 +726,17 @@ function syncSignInDecorationFrame(htmlRaw){
  const frame=document.createElement("iframe");frame.className="signin-decoration-frame";frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("aria-hidden","true");frame.tabIndex=-1;frame.title="Sign-in page decoration";
  frame.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;min-height:100vh;border:0;background:transparent;pointer-events:none;z-index:3;overflow:hidden";
  frame._decorationRaw=htmlRaw;
- frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src https: data: blob:; img-src https: data: blob:; media-src https: data: blob:; style-src 'unsafe-inline' https:; script-src 'unsafe-inline' https:; font-src https: data:; connect-src https:; frame-src https: data:;"><style>html,body{margin:0;padding:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:transparent}body{position:relative;pointer-events:none}body>*{pointer-events:none}</style></head><body>${htmlRaw}</body></html>`;
+ frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src https: data: blob:; img-src https: data: blob:; media-src https: data: blob:; style-src 'unsafe-inline' https:; script-src 'unsafe-inline' https:; font-src https: data:; connect-src https:; frame-src https: data:;"><style>html,body{margin:0;padding:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:transparent}body{position:relative;pointer-events:none}body>*{pointer-events:none}</style></head><body>${htmlRaw}
+<style id="talent-portal-v163-profile-navbar-cleanup">
+/* Keep the profile control entirely within the navbar; remove the stray hover bridge/square beneath it. */
+#appView>.topbar>.top-right{position:relative!important;display:flex!important;align-items:center!important;align-self:stretch!important}
+#appView .profile-menu{position:relative!important;display:flex!important;align-items:center!important;align-self:center!important;height:44px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#appView .profile-menu::before,#appView .profile-menu::after{content:none!important;display:none!important}
+#appView .profile-menu-dropdown{position:absolute!important;top:calc(100% + 6px)!important;right:0!important;z-index:500!important}
+#appView .profile-menu-dropdown.hidden{display:none!important}
+</style>
+
+</body></html>`;
  auth.appendChild(frame);
 }
 
@@ -724,19 +744,41 @@ function renderTopMarquee(speedOverride){
  const el=$("#topMarquee");if(!el)return;
  const x=normalizePortalSettings(state.portalSettings),raw=String(x.marqueeText||"").trim(),htmlRaw=String(x.marqueeHtml||"").trim(),img=String(x.marqueeImageUrl||"").trim(),href=String(x.marqueeLinkUrl||"").trim();
  const family=String(x.marqueeFontFamily||"").replace(/["<>;]/g,"").trim(),size=Math.max(10,Math.min(40,Number(x.marqueeFontSize)||14)),weight=x.marqueeBold?"700":"400",style=x.marqueeItalic?"italic":"normal",speed=Math.max(5,Math.min(60,Number(speedOverride??x.marqueeSpeed)||24)),direction=x.marqueeDirection==="right"?"right":"left",enabled=x.marqueeEnabled===true;
+ // Cached settings are applied immediately, then refreshed from the server. Do not rebuild an unchanged marquee.
+ const renderKey=JSON.stringify([raw,htmlRaw,img,href,family,size,weight,style,speed,direction,enabled,Number(x.marqueeImageWidth)||220,Number(x.marqueeImageHeight)||30]);
+ if(el.dataset.marqueeRenderKey===renderKey&&el.childNodes.length)return;
+ el.dataset.marqueeRenderKey=renderKey;
  el.replaceChildren();el.title=/^https?:\/\//i.test(href)?href:"Announcement area";
  el.style.display="flex";el.style.alignItems="center";el.style.justifyContent=enabled?"flex-start":"center";el.style.overflow="hidden";el.style.minWidth="0";el.style.height="38px";el.style.minHeight="38px";el.style.maxHeight="38px";
  if(!raw&&!htmlRaw&&!(/^https?:\/\//i.test(img))) {el.innerHTML="&nbsp;";el.style.justifyContent="center";return}
  const track=document.createElement("span");track.className="top-marquee-content";track.style.fontFamily=family?`'${family}',sans-serif`:"inherit";track.style.fontSize=size+"px";track.style.fontWeight=weight;track.style.fontStyle=style;track.style.animation="none";track.style.whiteSpace="nowrap";
  const item=document.createElement("span");item.className="top-marquee-item";item.style.display="inline-flex";item.style.alignItems="center";item.style.whiteSpace="nowrap";track.appendChild(item);el.appendChild(track);
  if(/^https?:\/\//i.test(img)){const image=document.createElement("img");image.src=img;image.alt="Announcement";image.style.width=Math.max(20,Math.min(760,Number(x.marqueeImageWidth)||220))+"px";image.style.height=Math.max(10,Math.min(800,Number(x.marqueeImageHeight)||30))+"px";image.style.objectFit="fill";image.style.flex="0 0 auto";item.appendChild(image)}
- if(htmlRaw){const frame=document.createElement("iframe"),frameId="tp-marquee-"+(++window.__tpMarqueeFrameCounter|| (window.__tpMarqueeFrameCounter=1));frame.className="top-marquee-html-frame";frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("title","Custom marquee content");frame.dataset.marqueeFrameId=frameId;frame.dataset.marqueeEnabled=enabled?"true":"false";frame.srcdoc=buildMarqueeSandboxDocument(htmlRaw,frameId,false,!enabled);frame.style.width=Math.max(1,el.clientWidth)+"px";frame.style.height="38px";frame.style.flex="0 0 auto";item.appendChild(frame)}
+ let htmlFrame=null;
+ if(htmlRaw){htmlFrame=document.createElement("iframe");const frameId="tp-marquee-"+(++window.__tpMarqueeFrameCounter|| (window.__tpMarqueeFrameCounter=1));htmlFrame.className="top-marquee-html-frame";htmlFrame.setAttribute("sandbox","allow-scripts");htmlFrame.setAttribute("title","Custom marquee content");htmlFrame.dataset.marqueeFrameId=frameId;htmlFrame.dataset.marqueeEnabled=enabled?"true":"false";htmlFrame.dataset.marqueeLastWidth="0";htmlFrame.srcdoc=buildMarqueeSandboxDocument(htmlRaw,frameId,false,!enabled);htmlFrame.style.width="1px";htmlFrame.style.height="38px";htmlFrame.style.flex="0 0 auto";item.appendChild(htmlFrame)}
  else if(raw){const text=document.createElement("span");text.textContent=raw.replace(/\n/g," • ");item.appendChild(text)}
  if(/^https?:\/\//i.test(href)){const link=document.createElement("a");link.className="top-marquee-click-layer";link.href=href;link.target="_blank";link.rel="noopener noreferrer";link.title=href;link.setAttribute("aria-label","Open announcement link");el.appendChild(link)}
  applyMarqueeFont();
- const startAnimation=()=>{if(!track.isConnected)return;const viewportWidth=el.clientWidth,itemWidth=item.getBoundingClientRect().width;if(!viewportWidth||!itemWidth)return;if(track._marqueeAnimation){track._marqueeAnimation.cancel();track._marqueeAnimation=null}track.style.animation="none";if(!enabled){el.style.justifyContent="center";track.style.position="relative";track.style.left="auto";track.style.right="auto";track.style.width="max-content";track.style.maxWidth="100%";track.style.margin="0 auto";track.style.transform="none";track.style.flex="0 1 auto";track.style.overflow="hidden";const htmlFrame=track.querySelector("iframe.top-marquee-html-frame");if(htmlFrame){htmlFrame.style.width=viewportWidth+"px";htmlFrame.dataset.marqueeEnabled="false"}return}el.style.justifyContent="flex-start";track.style.position="absolute";track.style.left="0";track.style.right="auto";track.style.width="max-content";track.style.maxWidth="none";track.style.margin="0";track.style.flex="0 0 auto";track.style.overflow="visible";const htmlFrame=track.querySelector("iframe.top-marquee-html-frame");if(htmlFrame){htmlFrame.dataset.marqueeEnabled="true"}const fromX=direction==="right"?-itemWidth:viewportWidth,toX=direction==="right"?viewportWidth:-itemWidth;track._marqueeAnimation=track.animate([{transform:`translateX(${fromX}px)`},{transform:`translateX(${toX}px)`}],{duration:speed*1000,iterations:Infinity,easing:"linear",fill:"both"})};
- const imgs=[...track.querySelectorAll("img")],wait=imgs.filter(i=>!i.complete).map(i=>new Promise(resolve=>{i.addEventListener("load",resolve,{once:true});i.addEventListener("error",resolve,{once:true})}));Promise.all(wait).then(()=>requestAnimationFrame(startAnimation));
+ const startAnimation=()=>{
+  if(!track.isConnected)return;
+  const viewportWidth=el.clientWidth,itemWidth=item.getBoundingClientRect().width;
+  if(!viewportWidth||!itemWidth)return;
+  if(!enabled){if(track._marqueeAnimation){track._marqueeAnimation.cancel();track._marqueeAnimation=null}el.style.justifyContent="center";track.style.position="relative";track.style.left="auto";track.style.right="auto";track.style.width="max-content";track.style.maxWidth="100%";track.style.margin="0 auto";track.style.transform="none";track.style.flex="0 1 auto";track.style.overflow="hidden";if(htmlFrame){htmlFrame.style.width=viewportWidth+"px";htmlFrame.dataset.marqueeEnabled="false"}return}
+  const signature=[Math.round(viewportWidth),Math.round(itemWidth),speed,direction].join("|");
+  if(track._marqueeAnimation&&track.dataset.marqueeSignature===signature)return;
+  if(track._marqueeAnimation){track._marqueeAnimation.cancel();track._marqueeAnimation=null}
+  track.dataset.marqueeSignature=signature;el.style.justifyContent="flex-start";track.style.position="absolute";track.style.left="0";track.style.right="auto";track.style.width="max-content";track.style.maxWidth="none";track.style.margin="0";track.style.flex="0 0 auto";track.style.overflow="visible";
+  if(htmlFrame)htmlFrame.dataset.marqueeEnabled="true";
+  // Move between the two visible edges and reverse there; never leave the viewport or restart at the far side.
+  const leftEdge=0,rightEdge=Math.max(0,viewportWidth-itemWidth),fromX=direction==="right"?leftEdge:rightEdge,toX=direction==="right"?rightEdge:leftEdge;
+  track._marqueeAnimation=track.animate([{transform:`translateX(${fromX}px)`},{transform:`translateX(${toX}px)`}],{duration:speed*1000,iterations:Infinity,direction:"alternate",easing:"linear",fill:"both"});
+ };
+ const scheduleAnimation=()=>{if(track._marqueeStartTimer)clearTimeout(track._marqueeStartTimer);track._marqueeStartTimer=setTimeout(()=>requestAnimationFrame(startAnimation),120)};
+ track._scheduleMarqueeStart=scheduleAnimation;
+ if(!htmlFrame){const imgs=[...track.querySelectorAll("img")],wait=imgs.filter(i=>!i.complete).map(i=>new Promise(resolve=>{i.addEventListener("load",resolve,{once:true});i.addEventListener("error",resolve,{once:true})}));Promise.all(wait).then(scheduleAnimation)}
+ else if(!enabled){scheduleAnimation()}
 }
+
 if(!window.__tpMarqueeMessageBound){
  window.__tpMarqueeMessageBound=true;
  window.addEventListener("message",event=>{
@@ -745,8 +787,10 @@ if(!window.__tpMarqueeMessageBound){
   const frame=[...document.querySelectorAll("iframe.top-marquee-html-frame")].find(f=>f.dataset.marqueeFrameId===d.id);
   if(!frame||event.source!==frame.contentWindow)return;
   const el=frame.closest(".top-marquee");if(!el)return;const track=frame.closest(".top-marquee-content"),x=normalizePortalSettings(state.portalSettings),enabled=x.marqueeEnabled===true;
-  frame.style.width=(enabled?Math.max(el.clientWidth,Math.min(6000,Number(d.width)||1)):Math.max(1,el.clientWidth))+"px";frame.style.height="38px";
-  if(track){if(track._marqueeAnimation){track._marqueeAnimation.cancel();track._marqueeAnimation=null}track.style.animation="none";if(!enabled){el.style.justifyContent="center";track.style.position="relative";track.style.left="auto";track.style.width="max-content";track.style.maxWidth="100%";track.style.margin="0 auto";track.style.transform="none";track.style.flex="0 1 auto";return}const duration=Math.max(5,Math.min(60,Number(x.marqueeSpeed)||24)),direction=x.marqueeDirection==="right"?"right":"left",vw=el.clientWidth,iw=track.getBoundingClientRect().width,fromX=direction==="right"?-iw:vw,toX=direction==="right"?vw:-iw;el.style.justifyContent="flex-start";track.style.position="absolute";track.style.left="0";track.style.width="max-content";track.style.maxWidth="none";track.style.margin="0";track.style.flex="0 0 auto";track._marqueeAnimation=track.animate([{transform:`translateX(${fromX}px)`},{transform:`translateX(${toX}px)`}],{duration:duration*1000,iterations:Infinity,easing:"linear",fill:"both"})}
+  const measured=Math.max(1,Math.min(6000,Number(d.width)||1)),nextWidth=enabled?measured:Math.max(1,el.clientWidth),previous=Number(frame.dataset.marqueeLastWidth)||0;
+  frame.style.height="38px";
+  if(Math.abs(previous-measured)>1||Math.abs(frame.getBoundingClientRect().width-nextWidth)>1){frame.dataset.marqueeLastWidth=String(measured);frame.style.width=nextWidth+"px";if(track&&typeof track._scheduleMarqueeStart==="function")track._scheduleMarqueeStart()}
+  else if(track&&!track._marqueeAnimation&&typeof track._scheduleMarqueeStart==="function")track._scheduleMarqueeStart();
  });
 }
 
@@ -2420,6 +2464,35 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
   -webkit-backdrop-filter:blur(7px)!important;
 }
 </style>
+
+<style id="talent-portal-profile-menu-shadow-only">
+/* Profile menu: remove the colored open/focus halo; retain a soft neutral dropdown shadow. */
+#appView .profile-menu-trigger[aria-expanded="true"],
+#appView .profile-menu-trigger:focus,
+#appView .profile-menu-trigger:focus-visible,
+#appView .profile-trigger[aria-expanded="true"],
+#appView .profile-trigger:focus,
+#appView .profile-trigger:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+  filter: none !important;
+}
+#appView .profile-menu,
+#appView .profile-dropdown,
+#appView .profile-menu-dropdown {
+  box-shadow: 0 10px 28px rgba(15,23,42,.12) !important;
+}
+</style>
+
+<style id="talent-portal-v163-profile-navbar-cleanup">
+/* Keep the profile control entirely within the navbar; remove the stray hover bridge/square beneath it. */
+#appView>.topbar>.top-right{position:relative!important;display:flex!important;align-items:center!important;align-self:stretch!important}
+#appView .profile-menu{position:relative!important;display:flex!important;align-items:center!important;align-self:center!important;height:44px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#appView .profile-menu::before,#appView .profile-menu::after{content:none!important;display:none!important}
+#appView .profile-menu-dropdown{position:absolute!important;top:calc(100% + 6px)!important;right:0!important;z-index:500!important}
+#appView .profile-menu-dropdown.hidden{display:none!important}
+</style>
+
 </body>
 <style id="talent-portal-v44-modal-chrome-gap-fix">
 /* Extend the pinned header/footer backgrounds across the modal's padded edges,
@@ -3794,3 +3867,23 @@ setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
 #appView>.layout,#appView>.layout>.main,#appView>.portal-footer{overflow-anchor:none!important}
 @media(max-width:650px){#appView>.topbar{flex-basis:64px!important;height:64px!important;min-height:64px!important;max-height:64px!important;position:relative!important;top:auto!important}#appView>.topbar>.top-marquee-wrap{display:none!important}}
 </style>
+
+<style id="talent-portal-v159-profile-and-settings-button-polish">
+/* Restore the v157 profile-menu presentation without changing announcement behavior. */
+#appView .profile-menu{position:relative!important;isolation:isolate!important;z-index:120!important;flex:0 0 58px!important;width:58px!important;height:44px!important;overflow:visible!important}
+#appView .profile-menu-trigger{position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;width:58px!important;min-width:58px!important;height:44px!important;padding:0!important;margin:0!important;gap:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#52647b!important;box-shadow:none!important;filter:none!important;transform:none!important;transition:none!important}
+#appView .profile-menu-trigger:hover,#appView .profile-menu-trigger:focus,#appView .profile-menu-trigger:focus-visible,#appView .profile-menu-trigger:active{background:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important;border-color:transparent!important;filter:none!important;transform:none!important;-webkit-tap-highlight-color:transparent!important}
+#appView .profile-menu-trigger:before,#appView .profile-menu-trigger:after{content:none!important;display:none!important}
+#appView .profile-menu-user-icon{width:40px!important;height:40px!important;display:grid!important;place-items:center!important;flex:0 0 40px!important;border-radius:50%!important;background:#eef3f8!important;border:1px solid #d9e2ec!important;color:#52647b!important;font-size:17px!important;filter:none!important;box-shadow:0 1px 3px rgba(30,50,75,.10)!important}
+#appView .profile-menu-trigger:hover .profile-menu-user-icon,#appView .profile-menu-trigger:focus-visible .profile-menu-user-icon{background:#e2eaf3!important;border-color:#cbd7e5!important;color:#40546e!important;box-shadow:0 1px 4px rgba(30,50,75,.12)!important}
+#appView .profile-menu-trigger:active .profile-menu-user-icon{background:#d8e3ef!important}
+#appView .profile-menu-trigger::-moz-focus-inner{border:0!important}
+#appView .profile-menu-arrow{position:absolute!important;right:0!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:14px!important;height:14px!important;display:grid!important;place-items:center!important;border:1px solid #d9e2ec!important;border-radius:50%!important;background:#fff!important;color:#66788e!important;font-size:7px!important;box-shadow:0 1px 2px rgba(30,50,75,.08)!important;transition:transform .16s ease!important}
+#appView .profile-menu.is-open .profile-menu-arrow{transform:translateY(-50%) rotate(180deg)!important}
+#appView .profile-menu-dropdown{right:-7px!important;top:calc(100% + 10px)!important;box-shadow:0 10px 28px rgba(15,23,42,.12)!important}
+/* Keep the Settings page action buttons aligned and evenly spaced as in v157. */
+#appView .settings-actions{display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:16px!important;flex-wrap:wrap!important}
+#appView .settings-actions .btn{margin:0!important}
+@media(max-width:650px){#appView .profile-menu{width:54px!important;flex-basis:54px!important}#appView .profile-menu-trigger{width:54px!important;min-width:54px!important}#appView .settings-actions{gap:12px!important}#appView .settings-actions .btn{width:100%!important}}
+</style>
+

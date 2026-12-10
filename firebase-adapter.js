@@ -164,7 +164,7 @@
       if(role!=='Admin'&&!(role==='Bench Sales'&&x.uploadedById===uid))throw new Error('Not permitted.'); await ref(rname,idValue).delete();
     } else if(resource==='payroll'){
       if(role!=='Admin'&&!(role==='Bench Sales'&&x.createdById===uid))throw new Error('Not permitted.'); await ref(rname,idValue).delete();
-    } else if(resource==='activity') {if(role!=='Admin')throw new Error('Only Admin can delete activity logs.');await ref(rname,idValue).delete();}
+    } else if(resource==='activity') {if(role!=='Admin')throw new Error('Only Admin can delete activity logs.');await ref(rname,idValue).delete();return {deleted:true};}
     else throw new Error('Not permitted.');
     await log(u,'DELETE',resource,idValue,'Deleted or archived record.');return {deleted:true};
   }

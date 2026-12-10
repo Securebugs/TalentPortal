@@ -12,7 +12,7 @@
 <meta property="og:description" content="A connected workspace for candidates, bench sales professionals, and recruiters in the USA job market.">
 <meta property="og:type" content="website">
 
-<title>Talent Portal | USA Talent & Bench Sales Workspace</title>
+<title>Talent Portal | Firebase Workspace</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/Securebugs/TalentPortal/refs/heads/main/talentPortal-favi.png">
 <style>
@@ -642,6 +642,11 @@ tbody tr:hover{background:#f5f9ff}
  <div class="layout"><aside id="sidebar" class="sidebar"><div class="nav-label">WORKSPACE</div><div id="navItems"></div></aside><main id="mainContent" class="main"></main></div><footer class="portal-footer">Made with <span aria-label="love">❤️</span> by Nandan to help Bench Sales and Recruiters in the USA job market.</footer>
 </div>
 <div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script src="./firebase-adapter.js"></script>
 <script>
 // v181: reset signup account type and restore Browse Jobs CTA whenever Sign in is selected.
 // v172: recruiter-owned workspace data, full login preload, applicant dashboard count, and restored full-width tables.
@@ -652,8 +657,8 @@ tbody tr:hover{background:#f5f9ff}
 // v31: background sync and Payroll PO register.
 // v13: silently suppress the browser context menu; no toast is shown.
 document.addEventListener("contextmenu",event=>event.preventDefault());
-/* CONFIGURATION: paste your deployed Apps Script Web App URL here after deploying Code.gs. */
-const API_URL = "https://script.google.com/macros/s/AKfycbwpYUjp_AI6XHBB_7CekFohHFoZJxlAuVnNTs9oGNheV-VhOEAB_-BBSN8cxHU-Bdl_iQ/exec";
+/* Firebase-only transport: Apps Script API has been removed. */
+const API_URL = "FIREBASE_ONLY";
 const PAGE_SIZE=50;
 const state={token:sessionStorage.getItem("steneral_portal_token")||null,user:(()=>{try{return JSON.parse(sessionStorage.getItem("steneral_portal_user")||"null")}catch(e){return null}})(),page:"dashboard",cache:{},dashboardSummary:{},dashboardDetails:{},pendingPublicJob:null,pages:{},hasMore:{},offsets:{},sort:{},busy:false,loading:{},portalSettings:{contactEmail:"",contactPhone:"",linkedinTemplate:"",websiteTitle:"Talent Portal",websiteSubtitle:"Candidate & Bench Sales Portal",marqueeText:"",marqueeImageUrl:"",marqueeLinkUrl:"",marqueeEnabled:true,signInDecorationHtml:"",contact:{email:"",phone:""}},settingsCacheReady:false};
 const cacheKey=()=>"steneral_cache_v4_"+(state.user?.id||"guest");
@@ -676,29 +681,7 @@ function friendlyError(error){const raw=String(error&&error.message||error||"");
 function toast(msg,error=false){const t=$("#toast");t.textContent=error?friendlyError(msg):msg;t.classList.remove("hidden","error");if(error)t.classList.add("error");setTimeout(()=>t.classList.add("hidden"),3600)}
 function setBusy(on){state.busy=on;document.querySelectorAll("button[type=submit]").forEach(b=>{b.disabled=on;b.style.opacity=on?".65":"1"})}
 /* Cross-origin bridge: hidden form POST + iframe response postMessage. No credentials are placed in query strings. */
-function api(action,data={},tokenOverride){return new Promise((resolve,reject)=>{
- if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(API_URL)){
-   return reject(new Error("The workspace connection is not configured correctly. Please contact support."));
- }
- const frame=document.createElement("iframe"),form=document.createElement("form"),payload=document.createElement("input");
- const nonce="st_"+Date.now()+"_"+Math.random().toString(36).slice(2);
- frame.name=nonce;frame.setAttribute("aria-hidden","true");frame.style.cssText="position:absolute;width:1px;height:1px;left:-10000px;border:0";
- form.method="POST";form.action=API_URL;form.target=nonce;form.acceptCharset="UTF-8";form.style.display="none";
- payload.type="hidden";payload.name="payload";payload.value=JSON.stringify({action,data,token:tokenOverride!==undefined?tokenOverride:state.token,nonce});
- form.appendChild(payload);document.body.append(frame,form);
- let done=false;
- const cleanup=()=>{window.removeEventListener("message",listener);form.remove();frame.remove()};
- const timer=setTimeout(()=>{if(!done){done=true;cleanup();console.warn("Talent Portal request timed out",{action,apiUrl:API_URL});reject(new Error("We couldn't connect right now. Please check your internet connection and try again. If the issue continues, contact support."))}},75000);
- const listener=e=>{
-   const msg=e.data;
-   if(msg&&msg.bridge==="STENERAL_PORTAL"&&msg.nonce===nonce){
-     done=true;clearTimeout(timer);cleanup();
-     if(msg.ok){resolve(msg.result);if(["save","delete","bulkDelete","apply","updateApplicationStatus","setUserStatus","updateUserAccount","deleteUserAccount","updateEmployer","withdrawApplication"].includes(action)&&state.token&&state.user)setTimeout(()=>refreshDashboard(),0);}else reject(new Error(friendlyError(msg.error||"The request could not be completed.")));
-   }
- };
- window.addEventListener("message",listener);
- try{form.submit()}catch(err){clearTimeout(timer);cleanup();reject(err)}
-})}
+function api(action,data={},tokenOverride){return window.talentPortalFirebase.api(action,data,tokenOverride)}
 function formObj(form){return Object.fromEntries(new FormData(form).entries())}
 function showAuth(which){
  syncSignInDecorationFrame(state.portalSettings?.signInDecorationHtml||"");
@@ -962,7 +945,7 @@ async function preloadWorkspace(){const names=resourcesForRole();if(!state.token
 let workspaceSyncTimer=null,workspaceSyncBusy=false;
 async function fetchAllResource(resource){let all=[],offset=0,more=true;while(more){const r=await api("list",{resource,offset,limit:200});if(resource==="dashboard")return r;const batch=r.items||[];all=all.concat(batch);offset=all.length;more=!!r.hasMore;if(!batch.length)break}return {items:all,hasMore:false,total:all.length}}
 async function syncWorkspaceBackground(){if(!state.token||!state.user||workspaceSyncBusy||document.visibilityState==="hidden")return;workspaceSyncBusy=true;try{let changed=false,dashboardUpdated=false;for(const page of resourcesForRole().filter(x=>x!=="profile")){try{const r=await withResourceTask(page,()=>fetchAllResource(page),"full-snapshot");if(page==="dashboard"){state.dashboardSummary=r.summary||{};state.dashboardDetails=r.details||{};dashboardUpdated=true;continue}const before=JSON.stringify(state.cache[page]||[]),after=JSON.stringify(r.items||[]);if(before!==after){state.cache[page]=r.items||[];state.offsets[page]=state.cache[page].length;state.hasMore[page]=false;changed=true}}catch(e){console.warn("Background sync failed for",page,e.message)}}if(changed||dashboardUpdated){saveLocalCache();if(!$("#modalRoot")?.innerHTML.trim()){if(state.page==="dashboard")renderPage("dashboard",{summary:state.dashboardSummary,details:state.dashboardDetails});else if(state.cache[state.page]&&$("#tableBody"))renderRows(state.page,state.cache[state.page],tableConfig(state.page))}}}finally{workspaceSyncBusy=false}}
-function startWorkspaceAutoSync(){if(workspaceSyncTimer)clearInterval(workspaceSyncTimer);workspaceSyncTimer=setInterval(syncWorkspaceBackground,30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncWorkspaceBackground()});if("BroadcastChannel" in window){try{const ch=new BroadcastChannel("talent_portal_sync");ch.onmessage=()=>syncWorkspaceBackground();window.portalSyncChannel=ch}catch(e){}}}
+function startWorkspaceAutoSync(){if(workspaceSyncTimer)clearInterval(workspaceSyncTimer);workspaceSyncTimer=null;window.talentPortalFirebase?.startRealtime(state);if("BroadcastChannel" in window){try{const ch=new BroadcastChannel("talent_portal_sync");ch.onmessage=()=>{if(state.page==="dashboard")refreshDashboard()};window.portalSyncChannel=ch}catch(e){}}}
 
 function renderDashboardCached(showLoading=false){renderPage("dashboard",{summary:state.dashboardSummary||{},details:state.dashboardDetails||{},showLoading})}
 async function refreshDashboard(){if(!state.token||!state.user)return;try{const r=await withResourceTask("dashboard",()=>api("list",{resource:"dashboard"}),"summary");state.dashboardSummary=r.summary||{};state.dashboardDetails=r.details||{};saveLocalCache();if(state.page==="dashboard")renderPage("dashboard",{summary:state.dashboardSummary,details:state.dashboardDetails})}catch(e){console.warn("Dashboard refresh failed",e.message)}}
@@ -1106,10 +1089,10 @@ function openPasswordRecovery(){
  $("#passwordRecoveryEmailForm").onsubmit=e=>{e.preventDefault();const email=formObj(e.target).email;showRecoveryMobileForm(email)};
 }
 function showRecoveryMobileForm(email){
- $("#modalRoot").innerHTML=`<div class="modal-backdrop" id="recoveryMobileBackdrop"><div class="modal" style="width:min(480px,100%)"><div class="modal-head"><h2><i class="fa-solid fa-mobile-screen-button"></i> Verify your mobile</h2><button class="btn ghost" type="button" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted small">Now enter the mobile number registered with <strong>${esc(email)}</strong>. If the email and mobile match your account, you can create a new password.</p><form id="passwordRecoveryMobileForm"><div class="field"><label>Registered mobile number *</label><input name="mobile" type="tel" required maxlength="30" autocomplete="tel" placeholder="Enter your registered mobile"></div><div class="modal-foot"><button type="button" class="btn ghost" onclick="openPasswordRecovery()">Back</button><button type="submit" class="btn">Verify details</button></div></form></div></div>`;
- $("#recoveryMobileBackdrop").onclick=e=>{if(e.target.id==="recoveryMobileBackdrop")closeModal()};
- $("#passwordRecoveryMobileForm").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button[type="submit"]');b.disabled=true;b.textContent="Verifying…";try{const r=await api("verifyPasswordReset",{email,mobile:formObj(e.target).mobile});showNewPasswordForm(r.recoveryToken,email)}catch(err){toast(err.message||"Unable to verify details.",true);b.disabled=false;b.textContent="Verify details"}};
+ const root=$("#modalRoot");root.innerHTML=`<div class="modal-backdrop" id="recoveryEmailBackdrop"><div class="modal" style="width:min(480px,100%)"><div class="modal-head"><h2><i class="fa-solid fa-envelope"></i> Reset password</h2><button class="btn ghost" type="button" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="muted small">Firebase will send a secure password-reset link to <strong>${esc(email)}</strong>. The link must be opened from your verified email account.</p><div class="modal-foot"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button type="button" class="btn" id="sendFirebaseReset">Send reset link</button></div></div></div>`;
+ $("#sendFirebaseReset").onclick=async()=>{const b=$("#sendFirebaseReset");b.disabled=true;b.textContent="Sending…";try{const r=await api("verifyPasswordReset",{email});closeModal();toast(r.message||"Password reset email sent.")}catch(e){toast(e.message,true);b.disabled=false;b.textContent="Send reset link"}};
 }
+
 function showNewPasswordForm(recoveryToken,recoveryEmail){
  $("#modalRoot").innerHTML=`<div class="modal-backdrop" id="newPasswordBackdrop"><div class="modal" style="width:min(480px,100%)"><div class="modal-head"><h2><i class="fa-solid fa-lock"></i> Create a new password</h2></div><div class="recovery-note">Your details are verified. Create a password with at least 8 characters. This recovery session expires in 10 minutes.</div><form id="newPasswordForm"><div class="field"><label>New password *</label><input name="newPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"></div><div class="field"><label>Confirm new password *</label><input name="confirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Re-enter new password"></div><div class="modal-foot"><button type="submit" class="btn">Save new password</button></div></form></div></div>`;
  $("#newPasswordForm").onsubmit=async e=>{e.preventDefault();const d=formObj(e.target);if(d.newPassword!==d.confirmPassword){toast("The passwords do not match.",true);return}const b=e.target.querySelector('button[type="submit"]');b.disabled=true;b.textContent="Updating…";try{const r=await api("completePasswordReset",{recoveryToken,newPassword:d.newPassword});closeModal();toast(r.message||"Password updated. Please sign in.");const loginEmail=$("#loginForm [name=email]");if(loginEmail)loginEmail.value=recoveryEmail||"";$("#loginForm [name=password]").value="";showAuth("login")}catch(err){toast(err.message||"Unable to update password.",true);b.disabled=false;b.textContent="Save new password"}};
@@ -1118,12 +1101,12 @@ function showNewPasswordForm(recoveryToken,recoveryEmail){
 async function editUserAccount(id){
  const u=(state.cache.users||[]).find(x=>String(x.id)===String(id));if(!u){toast("User details are not available. Refresh User Management.",true);return}
  const val=(k)=>esc(u[k]||"");
- $("#modalRoot").innerHTML=`<div class="modal-backdrop" id="editUserBackdrop"><div class="modal" style="width:min(620px,100%)"><div class="modal-head"><h2><i class="fa-solid fa-user-pen"></i> Edit user account</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><form id="editUserForm"><div class="form-grid"><div class="field"><label>Full name *</label><input name="name" required maxlength="100" value="${val("name")}"></div><div class="field"><label>Email *</label><input name="email" type="email" required value="${val("email")}"></div><div class="field"><label>Mobile *</label><input name="phone" required maxlength="30" value="${val("phone")}"></div>${["Bench Sales","Recruiter"].includes(u.role)?`<div class="field"><label>Company name</label><input name="companyName" maxlength="200" value="${val("companyName")}"></div>`:""}<div class="field"><label>Account type</label><input value="${val("role")}" disabled></div><div class="field"><label>Account status</label><select name="status"><option ${u.status==="Active"?"selected":""}>Active</option><option ${u.status==="Inactive"?"selected":""}>Inactive</option><option ${u.status==="Pending"?"selected":""}>Pending</option></select></div></div><div class="modal-foot"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button type="submit" class="btn">Save changes</button></div></form></div></div>`;
+ $("#modalRoot").innerHTML=`<div class="modal-backdrop" id="editUserBackdrop"><div class="modal" style="width:min(620px,100%)"><div class="modal-head"><h2><i class="fa-solid fa-user-pen"></i> Edit user account</h2><button class="btn ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div><form id="editUserForm"><div class="form-grid"><div class="field"><label>Full name *</label><input name="name" required maxlength="100" value="${val("name")}"></div><div class="field"><label>Email *</label><input name="email" type="email" value="${val("email")}" readonly></div><div class="field"><label>Mobile *</label><input name="phone" required maxlength="30" value="${val("phone")}"></div><div class="field"><label>Company name</label><input name="companyName" maxlength="200" value="${val("companyName")}"></div><div class="field"><label>Account type</label><select name="role"><option value="Recruiter" ${u.role==="Recruiter"?"selected":""}>Recruiter</option><option value="Bench Sales" ${u.role==="Bench Sales"?"selected":""}>Bench Sales</option><option value="Candidate" ${u.role==="Candidate"?"selected":""}>Candidate</option></select></div><div class="field"><label>Account status</label><select name="status"><option ${u.status==="Active"?"selected":""}>Active</option><option ${u.status==="Inactive"?"selected":""}>Inactive</option><option ${u.status==="Pending"?"selected":""}>Pending</option></select></div></div><div class="modal-foot"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button type="submit" class="btn">Save changes</button></div></form></div></div>`;
  $("#editUserForm").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;b.textContent="Saving…";try{await api("updateUserAccount",{id,...formObj(e.target)});toast("User account updated.");closeModal();delete state.cache.users;await loadPage("users")}catch(err){toast(err.message,true);b.disabled=false;b.textContent="Save changes"}};
 }
 async function deleteUserAccount(id,name){
- const ok=await showConfirmModal({title:"Permanently delete user?",message:`Delete ${name||"this user"} and all related candidate profiles, applications, submitted candidates, hotlists, sessions, password-reset records and jobs created by this account? This cannot be undone.`,confirmText:"Permanently delete"});if(!ok)return;
- try{await api("deleteUserAccount",{id});toast("User and all related portal data deleted.");["users","candidates","applications","hotlists","jobs"].forEach(k=>{delete state.cache[k];delete state.offsets[k];delete state.hasMore[k]});await loadPage("users")}catch(e){toast(e.message,true)}
+ const ok=await showConfirmModal({title:"Deactivate user account?",message:`Deactivate ${name||"this user"}? Their portal access will be blocked. Existing candidates, jobs, applications, hotlists and purchase orders will be retained. Removing their Firebase Authentication account requires manual action in Firebase Console.`,confirmText:"Deactivate account"});if(!ok)return;
+ try{await api("deleteUserAccount",{id});toast("User account deactivated. Existing portal records were retained.");["users","candidates","applications","hotlists","jobs"].forEach(k=>{delete state.cache[k];delete state.offsets[k];delete state.hasMore[k]});await loadPage("users")}catch(e){toast(e.message,true)}
 }
 async function toggleUser(id,status){try{await api("setUserStatus",{id,status:status==="Active"?"Inactive":"Active"});toast("User status updated");delete state.cache.users;loadPage("users")}catch(e){toast(e.message,true)}}
 const APPLICATION_STATUSES=["Submitted","In Review","Round 1 Scheduled","Round 1 Completed","Round 2 Scheduled","Round 2 Completed","Final Round Scheduled","Final Round Completed","Selected","Placed","On Hold","Rejected"];
@@ -1251,7 +1234,7 @@ if(state.token&&state.user){$("#authView").classList.add("hidden");$("#appView")
 /* A shared ?job= link must open the public job directly, even on a fresh logged-out visit. */
 if(new URLSearchParams(window.location.search).has("job")&&!(state.token&&state.user)){openPublicJobs()}
 loadPortalPublicSettings(true);
-setInterval(()=>{if(state.token&&!document.hidden)refreshDashboard()},180000);
+
 </script>
 
 <style id="talent-portal-v40-responsive-scroll-fix">
